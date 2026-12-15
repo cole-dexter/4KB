@@ -206,6 +206,9 @@ async function insert() {
     await new Promise((done) => setTimeout(done, 620))
     reading = false
     transport.hidden = false
+    // Keep the desk visible through insertion. Enlarge the film if the
+    // in-cabinet raster would make its smallest captions hard to read.
+    if (!desk.classList.contains('zoom') && $('glass').clientWidth < 320) zoom()
     if (!info.open) $('pause').focus({ preventScroll: true })
     play()
   } catch (error) {

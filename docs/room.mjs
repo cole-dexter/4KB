@@ -86,6 +86,8 @@ export function createRoom({
     desk.dataset.view = view
     tip.hidden = true
   }
+  matchMedia('not all and (min-aspect-ratio: 6/5)').addEventListener('change', () => look(0))
+  get('slot').addEventListener('focus', () => look(0))
   get('pan').firstElementChild.onclick = () => look(view - 1)
   get('pan').lastElementChild.onclick = () => look(view + 1)
   function hint(el, text) {
@@ -117,7 +119,7 @@ export function createRoom({
     }
     el.onfocus = () => {
       if (!el.matches(':focus-visible')) return
-      if (matchMedia('(aspect-ratio < 6/5)').matches)
+      if (matchMedia('not all and (min-aspect-ratio: 6/5)').matches)
         look(host === get('west') ? -1 : host === get('east') ? 1 : 0)
       hint(el, label)
     }
@@ -512,7 +514,7 @@ export function createRoom({
     starMode: () => star,
     visibility: ambience,
     async reset() {
-      const panned = view !== 0 && matchMedia('(aspect-ratio < 6/5)').matches
+      const panned = view !== 0 && matchMedia('not all and (min-aspect-ratio: 6/5)').matches
       look(0)
       stars(false)
       ambience()

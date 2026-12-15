@@ -18,6 +18,10 @@ Play notes by dragging over the illustrated keyboard or pressing A S D G H J K L
 
 The books by the coffee contain excerpts from Thoreau and Emerson. The shelf holds notes on the imagery. Reading pauses the film. The speaker button mutes both room sounds and music. The room follows your system’s reduced motion preference.
 
+## Screen sizes and touch
+
+The layout follows the available browser height as mobile toolbars move. On compact screens, the floppy still slides into the Mac before the film expands. Tap the film or the magnifier to return to the desk. Use the side arrows in portrait or a narrow split-screen window. On very wide monitors the desk stays centered with the surrounding colors extended into the margins.
+
 ## Play locally
 
 With Python 3, run `make serve` and open <http://localhost:3000/>. The disk is checked in. No package installation, Apple ROM, or external service is needed to play. Run `make offline` with Node.js to produce a self-contained `build/4kb-demos.html` for offline playback.
@@ -54,6 +58,8 @@ Optional checks from the repository root:
 
 - Install `machine68k==0.5.3` in a Python virtual environment and run `python3 tests/reference.py`. This runs the program on Musashi, comparing a digest of every frame’s monitor calls against the JavaScript CPU.
 - With Playwright and Chromium installed, start `make serve` in another terminal. Run `node tests/browser.cjs` after `make offline`. Set `CHROMIUM` to a system Chromium path if needed. Set `BASE_URL` to check a published copy instead of localhost.
+
+- Run `node tests/responsive.cjs` and `ENGINE=webkit node tests/responsive.cjs` with the corresponding Playwright browsers installed. These check touch interactions, window resizing, portrait, landscape, simulated cutout insets, control reachability and playback at 27 viewport sizes. Set `WEBKIT` or `CHROMIUM` for custom executables.
 
 ## Add a disk
 

@@ -5,7 +5,16 @@
   --cream: #fff2d2;
   --plate: #161328ed;
   --s: 177.6833dvh;
-  --side: calc(50vw - var(--s) * 0.164);
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  --edge: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --available: calc(100vw - 2 * var(--edge));
+  --stage: min(var(--available), 208dvh);
+  --side: calc(var(--stage) * 0.5 - var(--s) * 0.164);
+  --button: clamp(44px, 3.25vmin + 10px, 80px);
+  --gap: clamp(8px, 2vmin, 46px);
+  --top-bar: calc(var(--top) + var(--gap) + var(--button));
+  --bottom-bar: calc(var(--bottom) + var(--gap) + var(--button) + 10px);
   color: var(--cream);
   background: #131020;
   font: 16px/1.5 monospace;
@@ -14,7 +23,16 @@ body,
 h1 {
   margin: 0;
 }
+body::before {
+  content: '';
+  position: fixed;
+  inset: -5%;
+  background-position: center;
+  background-size: cover;
+  filter: blur(32px) brightness(0.4);
+}
 body {
+  -webkit-text-size-adjust: 100%;
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -60,6 +78,10 @@ canvas {
 }
 #desk {
   inset: 0;
+  height: 100dvh;
+  width: var(--stage);
+  margin: auto;
+  box-shadow: 0 0 45px #070518b8;
   overflow: hidden;
   isolation: isolate;
   background: #1d172b;
@@ -67,7 +89,8 @@ canvas {
 #scene {
   width: var(--s);
   aspect-ratio: 1672/941;
-  background: url(assets/studio.png) center/100% 100%;
+  background-position: center;
+  background-size: 100% 100%;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
@@ -102,14 +125,15 @@ canvas {
 #slot {
   left: 50.6%;
   width: 12.4%;
-  height: 6%;
-  top: 54.6%;
+  height: max(44px, 6%);
+  top: 57.6%;
+  transform: translateY(-50%);
   border-radius: 3px;
 }
 #slot:before {
   content: '';
   width: 93%;
-  height: 19%;
+  height: min(1.1dvh, 19%);
   border-radius: 2px;
 }
 .drag #slot:before,
@@ -123,10 +147,10 @@ canvas {
   box-shadow: 0 0 15px 6px #ffdc77;
 }
 #dock {
-  width: min(19.6dvh, calc(var(--side) * 0.424));
+  width: min(20dvh, calc(var(--side) * 0.424));
   aspect-ratio: 1;
   left: calc(100% - var(--side) * 0.26);
-  top: 80%;
+  top: min(80%, calc(100% - var(--bottom) - 12dvh));
   transform: translate(-50%, -50%);
 }
 #disk {
@@ -199,7 +223,7 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: max(env(safe-area-inset-top), clamp(16px, 2vw, 38px)) clamp(16px, 2.45vw, 48px);
+  padding: calc(var(--top) + var(--gap)) calc((100vw - var(--stage)) / 2 + var(--gap)) var(--gap);
   pointer-events: none;
   background: linear-gradient(#0a071d82, transparent);
 }
@@ -247,7 +271,9 @@ dialog {
 nav button,
 #transport button,
 dialog button {
-  width: clamp(40px, 3.3vw, 58px);
+  width: var(--button);
+  height: var(--button);
+  flex: none;
   aspect-ratio: 1;
 }
 button svg {
@@ -275,28 +301,30 @@ dialog button:hover {
 }
 #transport {
   position: fixed;
-  bottom: max(2.4dvh, env(safe-area-inset-bottom));
+  bottom: calc(var(--bottom) + var(--gap));
   left: 50%;
   transform: translateX(-50%);
-  width: min(92%, 460px);
+  width: min(calc(var(--available) - 16px), clamp(460px, 42vw, 900px));
   padding: 3px 5px;
   gap: 6px;
 }
 #seek {
   min-width: 0;
+  height: var(--button);
+  margin: 0;
   flex: 1;
   accent-color: #ffba76;
   cursor: pointer;
 }
 #time {
-  font-size: 14px;
+  font-size: clamp(14px, 1.4vmin, 26px);
 }
 .zoom #glass {
   position: fixed;
-  top: 48%;
+  top: calc((100dvh + var(--top-bar) - var(--bottom-bar)) / 2);
   left: 50%;
   transform: translate(-50%, -50%);
-  width: min(92vw, 113dvh);
+  width: min(96vw, var(--available), (100dvh - var(--top-bar) - var(--bottom-bar) - 14px) * 512 / 342);
   height: auto;
   aspect-ratio: 512/342;
   z-index: 2;
@@ -313,7 +341,13 @@ body:has(.zoom) #zoom svg path:last-child {
   d: path('M15 15L21 21M7 10H13');
 }
 dialog {
-  width: min(92%, 450px);
+  width: min(calc(var(--available) - 20px), clamp(450px, 34vw, 800px));
+  max-height: calc(100dvh - var(--top) - var(--bottom) - 20px);
+  top: var(--top);
+  bottom: var(--bottom);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: clamp(16px, 1.35vmin, 26px);
   padding: 26px;
   color: var(--cream);
   background: #17162b;
@@ -325,7 +359,7 @@ dialog::backdrop {
 dialog button {
   position: absolute;
   right: 6px;
-  top: 6px;
+  top: 4px;
   font-size: 28px;
 }
 dialog small,
@@ -360,15 +394,15 @@ h2 {
     background-repeat: no-repeat;
     pointer-events: none;
   }
-  #west {
+  #scene #west {
     right: 66.76%;
-    width: max(var(--side), min(33.24%, calc(var(--side) * 1.14)));
+    width: max(calc(var(--side) + 1px), min(33.24%, calc(var(--side) * 1.14)));
     background-size: 300.84% 100%;
     background-position: left;
   }
-  #east {
+  #scene #east {
     left: 66.15%;
-    width: max(var(--side), min(33.85%, calc(var(--side) * 1.06)));
+    width: max(calc(var(--side) + 1px), min(33.85%, calc(var(--side) * 1.06)));
     background-size: 295.42% 100%;
     background-position: right;
   }
@@ -377,12 +411,14 @@ h2 {
     display: none;
   }
 }
-@media (aspect-ratio < 6/5) {
+@media not all and (min-aspect-ratio: 6/5) {
   :root {
-    --s: min(252vw, 131dvh);
+    --tray: clamp(72px, 18dvh, 260px);
+    --space: calc(100dvh - var(--top-bar) - var(--bottom) - var(--tray));
+    --s: min(252vw, var(--space) * 1.77683);
   }
   #scene {
-    top: 44%;
+    top: calc(var(--top-bar) + var(--space) / 2);
     box-shadow:
       0 8px 0 #130d1e,
       0 15px 50px #090812;
@@ -391,8 +427,8 @@ h2 {
     background: linear-gradient(#19162c, #282039);
   }
   #dock {
-    width: min(29vw, 15dvh);
-    top: 90%;
+    width: min(29vw, var(--tray) * 0.78);
+    top: calc(100% - var(--bottom) - var(--tray) / 2);
     left: 68%;
   }
   #hint {
@@ -404,22 +440,8 @@ h2 {
     transform: rotate(-90deg);
     animation: none;
   }
-  header {
-    padding-top: clamp(10px, 1.8dvh, 20px);
-  }
-}
-@media (max-aspect-ratio: 1/2) {
-  #scene {
-    top: calc(44% + 1vh);
-  }
-  #dock {
-    top: 87%;
-  }
 }
 @media (max-width: 550px) {
-  nav button {
-    width: 36px;
-  }
   h1 {
     gap: 9px;
   }
@@ -429,18 +451,8 @@ h2 {
   h1 i {
     width: 23px;
   }
-  .zoom #glass {
-    width: 98vw;
-  }
 }
 @media (max-height: 550px) {
-  header {
-    padding: 10px 12px;
-  }
-  nav button,
-  #transport button {
-    width: 34px;
-  }
   #logo {
     width: 105px;
   }
@@ -449,9 +461,6 @@ h2 {
   }
   h1 i {
     width: 22px;
-  }
-  .zoom #glass {
-    width: min(90vw, 101dvh);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -595,7 +604,7 @@ h2 {
   box-shadow:
     inset 5px 0 #c3966c,
     0 7px #271326;
-  padding: 34px;
+  padding: clamp(18px, 4vmin, 36px);
   font:
     20px/1.55 Georgia,
     serif;
@@ -623,11 +632,11 @@ h2 {
   background: #16132ac7;
   border: 1px solid #ffe8ca70;
   border-radius: 6px;
-  width: 38px;
+  width: 44px;
   height: 44px;
   pointer-events: auto;
 }
-@media (aspect-ratio < 6/5) {
+@media not all and (min-aspect-ratio: 6/5) {
   #desk:not(.zoom) #pan {
     position: absolute;
     display: flex;
@@ -637,12 +646,12 @@ h2 {
     z-index: 3;
   }
   #scene {
-    transition: left 0.48s ease-in-out;
+    transition: left 0.38s ease-in-out;
   }
-  #desk[data-view='-1'] #scene {
+  #desk:not(.zoom)[data-view='-1'] #scene {
     left: calc(var(--s) * 0.5);
   }
-  #desk[data-view='1'] #scene {
+  #desk:not(.zoom)[data-view='1'] #scene {
     left: calc(100% - var(--s) * 0.5);
   }
   #desk[data-view='-1'] #pan button:first-child,
@@ -683,4 +692,139 @@ h2 {
 }
 #desk.drag .object {
   pointer-events: none;
+}
+
+@media (max-width: 350px), (max-height: 360px) {
+  #logo {
+    width: 86px;
+  }
+  h1 {
+    gap: 7px;
+  }
+  h1 i {
+    width: 19px;
+  }
+  #transport {
+    gap: 2px;
+  }
+  dialog {
+    padding: 20px;
+  }
+  dialog small,
+  #journal small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 290px) {
+  #logo,
+  #time {
+    display: none;
+  }
+}
+@media (min-width: 2000px) and (min-height: 1200px) {
+  #logo {
+    width: min(17dvh, 360px);
+  }
+  #roomTip {
+    font-size: 1.35vmin;
+  }
+  h2 {
+    font-size: 2.5vmin;
+  }
+  #journal {
+    font-size: 1.55vmin;
+  }
+  #journal small,
+  #journal footer button {
+    font-size: 1.25vmin;
+  }
+  #seek {
+    transform: scaleY(1.45);
+  }
+}
+@media (pointer: coarse) {
+  #badge,
+  #mouse,
+  #poster {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  #disk {
+    -webkit-touch-callout: none;
+  }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 6/5) {
+  #instruction {
+    width: max(100%, 86px);
+  }
+  #hint {
+    bottom: 110%;
+    gap: 4px;
+  }
+  #hint svg {
+    width: 14px;
+  }
+  #hint {
+    left: -20%;
+  }
+  #dock {
+    width: clamp(56px, 21dvh, 105px);
+    left: min(calc(100% - var(--side) * 0.26), calc(100% - 55px));
+  }
+}
+/* Keep dismissal available after scrolling through a long book or help page. */
+dialog form {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 1;
+}
+dialog form button {
+  top: -12px;
+  right: -14px;
+  border-radius: 5px;
+  background: #17162b;
+}
+#journal form button {
+  background: #f3dbad;
+}
+#journal form button:hover {
+  color: #91322c;
+}
+dialog small {
+  display: block;
+  padding-right: calc(var(--button) - 12px);
+}
+@media (max-height: 500px) and (min-aspect-ratio: 19/10) {
+  /* Put the top controls beside the enlarged screen in phone landscape. */
+  :root {
+    --top-bar: calc(var(--top) + 3px);
+  }
+  .zoom #glass {
+    width: min(
+      calc(var(--available) - 2 * (var(--button) + 18px)),
+      (100dvh - var(--top-bar) - var(--bottom-bar) - 12px) * 512/342
+    );
+  }
+  body:has(.zoom) header {
+    align-items: flex-start;
+  }
+  body:has(.zoom) nav {
+    flex-direction: column;
+  }
+  body:has(.zoom) #logo {
+    display: none;
+  }
+}
+
+/* Keep the image literal in one shared rule. The offline data URI exceeds
+   the maximum length of a CSS custom property in some engines. */
+#scene,
+body::before {
+  background-image: url(assets/studio.png);
+}
+@media (max-aspect-ratio: 2/1) {
+  body::before {
+    display: none;
+  }
 }

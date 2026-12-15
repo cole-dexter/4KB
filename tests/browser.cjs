@@ -99,8 +99,13 @@ async function run(browser) {
   await phone.tap('#disk')
   assert.equal(await phone.getAttribute('#desk', 'data-view'), '0')
   await phone.waitForSelector('#transport:visible')
-  await phone.tap('#zoom')
   assert.ok((await phone.locator('#glass').boundingBox()).width > 370)
+  await phone.tap('#zoom')
+  assert.equal(await phone.getAttribute('#zoom', 'aria-label'), 'Enlarge screen')
+  assert.match(
+    await phone.locator('#scene').evaluate((el) => getComputedStyle(el).backgroundImage),
+    /^url/,
+  )
   await phone.tap('#eject')
   for (const [width, height] of [
     [320, 568],
