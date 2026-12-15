@@ -20,6 +20,8 @@ Calls preserve registers and condition codes. Coordinates are signed words, rela
 | `trap #7` | Set whole-frame brightness to D0.W, clamped to 0–255. |
 | `trap #8` | Load 16 consecutive RGB triplets from A0 for this frame. Ink values 0, 16, …, 240 select the stops. Intermediate indices interpolate adjacent colors. Entries 241–255 use the last color. Call before drawing and use trap #7 to fade the image. |
 
+For music, call `trap #6` before the drawing code. The player uses a separate 68000 instance to read the first sound call every eight ticks. Web Audio schedules the next second of music against its own clock, so a late video frame can skip a picture without dropping the bell. The main CPU still calls the monitor each frame to light the keyboard.
+
 ## A minimal disk
 
 ```asm

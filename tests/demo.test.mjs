@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { catalog } from '../docs/catalog.mjs'
-import { M68k } from '../docs/cpu.mjs'
+import { M68k, readScore } from '../docs/cpu.mjs'
 import { Monitor } from '../docs/pixels.mjs'
 
 const bytes = (id) =>
@@ -153,6 +153,10 @@ test('Rings builds its reply from the poem and plays its four parts in both dire
   assert.equal(lines.length, 13)
   assert.equal(lines.at(-1), 'UNDER THE STARS I PLANTED HER SHADE.')
   assert.deepEqual(music, [...music].reverse())
+  assert.deepEqual(
+    readScore(code, film.ticks),
+    music.filter((_, i) => i % 8 === 0),
+  )
   assert.deepEqual(Buffer.from(cpu.mem.buffer, 0, code.length), code)
 
   // Every frame must also work after a seek with arbitrary scratch bytes.

@@ -19,8 +19,9 @@ export class Sound {
     return this.muted
   }
   note(hz, gain, duration, attack, type = 'sine', delay = 0) {
-    if (!this.ctx) return
-    const time = this.ctx.currentTime + delay
+    if (this.ctx) this.tone(this.ctx.currentTime + delay, hz, gain, duration, attack, type)
+  }
+  tone(time, hz, gain, duration, attack, type = 'sine') {
     const wave = this.ctx.createOscillator(),
       amp = this.ctx.createGain()
     wave.type = type
@@ -31,9 +32,10 @@ export class Sound {
     wave.connect(amp).connect(this.master)
     wave.start(time)
     wave.stop(time + duration)
-    this.voices.push(amp)
+    const voice = { wave, amp, time }
+    this.voices.push(voice)
     wave.onended = () => {
-      this.voices = this.voices.filter((v) => v !== amp)
+      this.voices = this.voices.filter((v) => v !== voice)
     }
   }
   click() {
@@ -42,20 +44,38 @@ export class Sound {
     for (let i = 0; i < 8; i++)
       this.note(70 + i * 9, 0.034, 0.044, 0.002, 'sawtooth', 0.2 + i * 0.046)
   }
-  play(notes, tick) {
-    if (this.beat === tick >> 3) return
+  // Web Audio keeps playing if the screen misses a frame. Schedule four
+  // beats ahead, and start the current chord immediately after a seek.
+  schedule(score, position, fps) {
+    if (!this.ctx) return
+    const now = this.ctx.currentTime
+    const step = 8 / fps
+    const current = Math.floor(position / step)
+    this.scoreOrigin ??= now + 0.04 - position
+    const first = this.nextBeat === undefined
+    this.nextBeat = Math.max(this.nextBeat ?? current, current)
+    while (this.nextBeat < score.length) {
+      const beat = this.nextBeat
+      const time = this.scoreOrigin + beat * step
+      if (time > now + 4 * step) break
+      const notes = score[beat]
+      if (notes)
+        this.play(notes, Math.max(now, time), (first && beat === current) || beat % 8 === 0)
+      this.nextBeat++
+    }
+  }
+  play(notes, time, chord) {
     const freq = (i) => 440 * 2 ** ((notes[i] - 69) / 12)
-    if (this.beat === undefined || this.beat >> 3 !== tick >> 6) {
+    if (chord) {
       for (let i = 0; i < 3; i++) {
-        this.note(freq(i), 0.18 - i * 0.042, 4.7, 0.35, i === 0 ? 'triangle' : 'sine')
-        this.note(freq(i) * 1.004, 0.065, 3.8, 0.43)
+        this.tone(time, freq(i), 0.18 - i * 0.042, 4.7, 0.35, i === 0 ? 'triangle' : 'sine')
+        this.tone(time, freq(i) * 1.004, 0.065, 3.8, 0.43)
       }
     }
-    this.beat = tick >> 3
     if (!notes[3]) return
-    this.note(freq(3), 0.105, 1.55, 0.023)
-    this.note(freq(3) * 2, 0.018, 0.55, 0.01)
-    this.note(freq(3), 0.025, 1.15, 0.04, 'sine', 0.375)
+    this.tone(time, freq(3), 0.105, 1.55, 0.023)
+    this.tone(time, freq(3) * 2, 0.018, 0.55, 0.01)
+    this.tone(time + 0.375, freq(3), 0.025, 1.15, 0.04)
   }
   // The C64 supplies actual SID samples. Schedule adjacent buffers against
   // the audio clock so display refresh jitter cannot introduce little gaps.
@@ -82,10 +102,16 @@ export class Sound {
     this.sidSources.clear()
     this.sidTime = 0
     this.sidOrigin = undefined
-    this.beat = undefined
-    for (const amp of this.voices) {
-      amp.gain.cancelScheduledValues(this.ctx.currentTime)
-      amp.gain.setTargetAtTime(0, this.ctx.currentTime, 0.015)
+    this.scoreOrigin = this.nextBeat = undefined
+    for (const { amp, wave, time } of this.voices) {
+      const now = this.ctx.currentTime
+      if (time >= now) {
+        wave.stop(now)
+      } else {
+        amp.gain.cancelScheduledValues(now)
+        amp.gain.setTargetAtTime(0, now, 0.015)
+        wave.stop(now + 0.1)
+      }
     }
   }
 }

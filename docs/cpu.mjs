@@ -10,7 +10,7 @@ export class M68k {
     this.trap = trap
   }
 
-  frame(time) {
+  frame(time, stopAfter = 0) {
     const { d, a, mem } = this
     d.fill(0)
     a.fill(0)
@@ -140,6 +140,7 @@ export class M68k {
       } else if ((op & 0xfff0) === 0x4e40) {
         if (op === 0x4e40) return
         this.trap(op & 15, d, a, mem)
+        if ((op & 15) === stopAfter) return
       } else if (op === 0x4e75) {
         pc = mem.getInt32(a[7])
         a[7] += 4
@@ -215,4 +216,16 @@ export class M68k {
     }
     throw Error('Frame took too many instructions')
   }
+}
+
+// Read the music from trap 6 on a private CPU. Stop there so we don't
+// compute the image twice. Drawing and seeking keep their own registers.
+export function readScore(bytes, ticks) {
+  const score = Array(Math.ceil(ticks / 8)).fill(null)
+  let beat = 0
+  const reader = new M68k(bytes, (id, d) => {
+    if (id === 6) score[beat] = Array.from(d.subarray(0, 4), (pitch) => pitch & 127)
+  })
+  for (; beat < score.length; beat++) reader.frame(beat * 8, 6)
+  return score
 }

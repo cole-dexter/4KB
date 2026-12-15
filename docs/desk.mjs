@@ -1,7 +1,7 @@
 import { createRoom } from './room.mjs'
 import { catalog } from './catalog.mjs'
 import { PalC64 } from './pal.mjs'
-import { M68k } from './cpu.mjs'
+import { M68k, readScore } from './cpu.mjs'
 import { Monitor, label } from './pixels.mjs'
 import { Sound } from './audio.mjs'
 
@@ -36,7 +36,7 @@ const img = ctx.createImageData(crt.width, crt.height)
 const monitor = new Monitor(),
   sound = new Sound()
 const query = new URLSearchParams(location.search)
-let film, disk, diskFile, duration, ready
+let film, disk, diskFile, duration, ready, score
 const disks = catalog.map((item, i) => {
   const pocket = document.createElement('div')
   pocket.className = 'pocket'
@@ -172,6 +172,7 @@ async function readDisk() {
     : new M68k(bytes, monitor.trap.bind(monitor))
   if (film !== requested) return
   cpu = program
+  score = native ? null : readScore(bytes, requested.ticks)
   $('details').textContent =
     (native ? 'MOS 6510 · PAL · SID' : '68000 assembly') +
     ' · ' +
@@ -200,13 +201,14 @@ function showFrame() {
     $('time').textContent = timeString(position)
     seek.setAttribute('aria-valuetext', timeString(position))
   }
-  if (playing && !(cpu instanceof PalC64) && monitor.notes.length) sound.play(monitor.notes, tick)
+  if (playing && score) sound.schedule(score, position, film.fps)
 }
 function update() {
   if (!playing || seeking) return
+  const origin = sound.sidOrigin ?? sound.scoreOrigin
   const elapsed =
-    cpu instanceof PalC64 && sound.sidOrigin !== undefined && sound.ctx?.state === 'running'
-      ? Math.max(position, sound.ctx.currentTime - sound.sidOrigin)
+    origin !== undefined && sound.ctx?.state === 'running'
+      ? Math.max(position, sound.ctx.currentTime - origin)
       : (performance.now() - start) / 1000
   position = Math.min(duration, elapsed)
   if (position >= duration) {
