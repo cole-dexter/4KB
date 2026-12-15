@@ -280,6 +280,16 @@ export function createRoom({
       'Three voices on one chip',
       'The Commodore 64 has three SID voices. In Between, a pulse carries the tune and a triangle plays bass. The third voice moves so quickly between the notes of a chord that you can hear the shape of the whole thing.',
     ],
+    [
+      'Studio notes · 08',
+      'A song in an acorn',
+      'The first four bells in Rings belong to Ascension. Follow them from the pond to the oak. When the needle reaches the edge of the record, every voice begins tracing its steps home.',
+    ],
+    [
+      'Studio notes · 09',
+      'Reading the rings',
+      'An oak writes a year at a time. Try reading the first letter of each line the same way. Start with the question at the pond. Pause halfway through the film to check your answer.',
+    ],
   ]
   function read(n) {
     page = (n + pages.length) % pages.length

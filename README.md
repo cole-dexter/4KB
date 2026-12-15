@@ -1,12 +1,29 @@
 # 4KB Demos
 
-[Play Between](https://cole-dexter.github.io/4KB/?disk=between) · [Play Abyss](https://cole-dexter.github.io/4KB/?disk=abyss) · [Play Ascension](https://cole-dexter.github.io/4KB/?disk=ascension)
+[Play Ascension II · Rings](https://cole-dexter.github.io/4KB/?disk=rings) · [Play Between](https://cole-dexter.github.io/4KB/?disk=between) · [Play Abyss](https://cole-dexter.github.io/4KB/?disk=abyss) · [Play Ascension](https://cole-dexter.github.io/4KB/?disk=ascension)
 
 Use the **Mac / C64** menu at the top to switch computers. Automatic selects Macintosh on macOS, iOS and iPadOS, and Commodore 64 elsewhere. An explicit choice persists in this browser when storage is available. Select Automatic to clear it. Switching desks keeps your place in the film.
 
 The C64 desk pairs a breadbin keyboard with a 1702 monitor, a 1541 drive and 5¼-inch floppy jackets. Click the Commodore badge for a chime.
 
-Drag a floppy into the drive, or click or tap it. The slot and Space start the selected disk. To change films, eject with E or insert the other disk while the desk is visible.
+Drag a floppy into the drive, or click or tap it. The slot and Space start the selected disk. To change films, eject with E or insert another disk while the desk is visible.
+
+**Disk 04 · Ascension II · Rings** begins with the question that closed *Ascension*. Every night at Walden Pond, someone hears the same four notes. A machine listens to an acorn and finds a hundred summers inside. The film imagines a secret about how life remembers.
+
+[68000 source](src/rings.s) · [4,000-byte disk](docs/disks/rings.bin) · [Purple floppy](docs/assets/rings.svg) · [Play the original first](https://cole-dexter.github.io/4KB/?disk=ascension)
+
+The 84-second sequel runs at 32 frames per second. Its first four bell notes come from Disk 01. Listen for them at the pond and on the swing. There’s a clue on the bookshelf if you miss the message halfway through.
+
+<details>
+<summary>How the secret works</summary>
+
+Read the first letters of the thirteen captions, starting with “Who was listening?” At 42 seconds the processor assembles the reply from those letters in scratch memory. The disk contains no second copy of the message. All four voices reverse their sequence of notes at that instant. The animation from 0:41 to 0:43 looks identical in either direction.
+
+The program computes a 256-entry sine table every frame with an oscillator that uses integer arithmetic. A hundred distorted circles become the grooves of a record. The branch that holds the swing belongs to the same recursive oak that grows at the end. A figure eight and a beating heart share the same strands of light.
+
+Memory traveling into the past is a device of the story. It gives the listener a chance to care for someone who will live a century later.
+
+</details>
 
 **Disk 03 · Between** is a self-portrait by ChatGPT. A question about home becomes a field of letters, the Golden Gate Bridge and one light moving across San Francisco. The tune opens with two voices. Listen for a third voice to enter when the first letters fall.
 
@@ -44,7 +61,7 @@ The layout follows the available browser height as mobile toolbars move. On comp
 
 ## Play locally
 
-With Python 3, run `make serve` and open <http://localhost:3000/>. All three programs and both emulators are checked in. A modern browser with WebAssembly can play them without ROMs or external services. Run `make offline` with Node.js to produce a self-contained `build/4kb-demos.html` for offline playback.
+With Python 3, run `make serve` and open <http://localhost:3000/>. All four programs and both emulators are checked in. A modern browser with WebAssembly can play them without ROMs or external services. Run `make offline` with Node.js to produce a self-contained `build/4kb-demos.html` for offline playback.
 
 | Action | Control |
 | --- | --- |
@@ -61,7 +78,7 @@ With Python 3, run `make serve` and open <http://localhost:3000/>. All three pro
 Each program is **4,000 bytes**. The upper limit is 4,096 bytes per demo. The browser, emulators, floppy art and room are outside that budget. Both desks accept all disks. The disk determines which emulator runs.
 
 - **Between** includes its load address, BASIC launcher, machine code, geometry, custom font, captions, music driver and score. The [PAL core](emulator/README.md) runs the actual 6510 instructions. Video and audio come from VIC-II and SID emulation. A first seek into an unseen part of the film runs the intervening frames at high speed. The player saves checkpoints to make subsequent seeks faster.
-- **Ascension** and **Abyss** are big-endian 68000 binaries. The [monitor](MONITOR.md) provides drawing primitives, a font and oscillators for the 512 × 342 display. These programs target our monitor and cannot boot a physical Macintosh.
+- **Ascension**, **Abyss** and **Rings** are big-endian 68000 binaries. The [monitor](MONITOR.md) provides drawing primitives, a font and oscillators for the 512 × 342 display. These programs target our monitor and cannot boot a physical Macintosh.
 
 The studio backdrops were created with generative image tools. The San Francisco view, floppies, screen and interactions are rendered separately.
 
@@ -81,7 +98,8 @@ The following checks are optional. Run them from the repository root.
 
 - Run `tests/vice.sh` with VICE (`c1541`, `x64sc`) installed to extract the PRG, compare it with a fresh build and run to the final frame in the independent emulator. See [emulator details](emulator/README.md).
 - Run `node tests/between.cjs` and `ENGINE=webkit node tests/between.cjs` for C64 audio, video, disk swaps, seeking, replay and offline touch checks using Playwright.
-- Install `machine68k==0.5.3` in a Python virtual environment and run `python3 tests/reference.py ascension` and `python3 tests/reference.py abyss`. This runs the program on Musashi, comparing a digest of every frame’s monitor calls against the JavaScript CPU.
+- Run `node tests/rings.cjs` and `ENGINE=webkit node tests/rings.cjs` to check both desks, the hidden reply, links between the films, replay and offline touch playback.
+- Install `machine68k==0.5.3` in a Python virtual environment and run `python3 tests/reference.py rings`. Substitute `ascension` or `abyss` to check the other 68000 disks. This runs the program on Musashi, comparing a digest of every frame’s monitor calls against the JavaScript CPU.
 - With Playwright and Chromium installed, start `make serve` in another terminal. Run `node tests/browser.cjs` after `make offline`. Set `CHROMIUM` to a system Chromium path if needed. Set `BASE_URL` to check a published copy instead of localhost.
 - Run `node tests/computer.cjs` and `ENGINE=webkit node tests/computer.cjs` to check the OS defaults and saved selection.
 - Run `node tests/responsive.cjs` and `ENGINE=webkit node tests/responsive.cjs` with the corresponding Playwright browsers installed. These check touch interactions, window resizing, portrait, landscape, simulated cutout insets, control reachability and playback at 27 viewport sizes. Set `WEBKIT` or `CHROMIUM` for custom executables.
@@ -89,8 +107,8 @@ The following checks are optional. Run them from the repository root.
 ## Add a 68000 disk
 
 1. Create `src/<id>.s` with a global `start` at the first byte. Follow the [monitor reference](MONITOR.md). Each frame must be independently renderable so seeking works.
-2. Add the disk to [the catalog](docs/catalog.mjs). Give it a stable ID, short label, tick count, rate and description. The first entry is the default. Each disk gets a URL ending in `?disk=<id>`. The info window links to other disks automatically.
-3. The catalog generates a floppy button with a pixel label for each disk. For custom artwork, add an SVG in `docs/assets`, target the disk ID in `docs/style.css` and embed the SVG in `tools/offline.mjs`. Update the pocket positions for more than three floppies and include the new button in the viewport checks.
+2. Add the disk to [the catalog](docs/catalog.mjs). Give it a stable ID, title, tick count, rate and description. Supply an optional `label` for long titles. The first entry is the default. Each disk gets a URL ending in `?disk=<id>`. The info window links to other disks automatically.
+3. The catalog generates a floppy button with a pixel label for each disk. For custom artwork, add an SVG in `docs/assets` and target the disk ID in `docs/style.css`. The offline packer embeds SVGs referenced there. The tray currently fits four disks. Check the spacing at phone and desktop widths when you expand the collection.
 4. Run `make -B test offline`, check the film on the desk, then commit the source, catalog and generated `docs/disks/<id>.bin`.
 
 ## GitHub Pages

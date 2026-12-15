@@ -109,3 +109,79 @@ test('Abyss renders eight shots with a 16-color palette and a pitched reply', ()
     assert.deepEqual(m.pixels, fresh.pixels)
   }
 })
+
+test('Rings builds its reply from the poem and plays its four parts in both directions', () => {
+  const film = catalog.find((d) => d.id === 'rings')
+  const code = bytes(film.id)
+  assert.equal(code.length, 4000)
+  assert.equal(film.ticks, 84 * film.fps)
+  const m = new Monitor()
+  const cpu = new M68k(code, m.trap.bind(m))
+  const frames = []
+  const music = []
+  const lines = []
+  const counts = new Set()
+  const half = film.ticks / 2
+  const render = (tick) => {
+    m.clear()
+    cpu.frame(tick)
+    assert.equal(cpu.a[7], 65536)
+    assert.ok(m.caption && m.caption.length <= 40)
+    assert.equal(m.palette.length, 768)
+    assert.equal(m.notes.length, 4)
+  }
+  const trap = cpu.trap
+  cpu.trap = (...args) => {
+    trap(...args)
+    if (args[0] === 4 && /^\d{3}$/.test(m.caption)) counts.add(+m.caption)
+  }
+  for (let tick = 0; tick < film.ticks; tick++) {
+    render(tick)
+    music.push(m.notes)
+    if (tick % 192 === 96) {
+      lines.push(m.caption)
+      frames.push([tick, m.pixels.slice()])
+      assert.equal(m.level, 255)
+    }
+    if (tick >= half - 32 && tick < half) frames.push([tick, m.pixels.slice()])
+  }
+  assert.deepEqual(
+    [...counts],
+    Array.from({ length: 100 }, (_, i) => i + 1),
+  )
+  assert.equal(lines.shift(), 'ASCENSION II')
+  assert.equal(lines.length, 13)
+  assert.equal(lines.at(-1), 'UNDER THE STARS I PLANTED HER SHADE.')
+  assert.deepEqual(music, [...music].reverse())
+  assert.deepEqual(Buffer.from(cpu.mem.buffer, 0, code.length), code)
+
+  // Every frame must also work after a seek with arbitrary scratch bytes.
+  for (const [tick, image] of frames.reverse()) {
+    new Uint8Array(cpu.mem.buffer, code.length).fill(0xa5)
+    render(tick)
+    assert.deepEqual(m.pixels, image)
+    if (tick >= half - 32 && tick < half) {
+      render(film.ticks - 1 - tick)
+      assert.deepEqual(m.pixels, image)
+    }
+  }
+  render(half)
+  assert.equal(m.caption.replaceAll(' ', ''), lines.map((line) => line[0]).join(''))
+  assert.ok(!code.includes(Buffer.from(m.caption)))
+
+  // Ask Disk 01 for the line and tune that pass from one story to the next.
+  const first = catalog.find((d) => d.id === 'ascension')
+  const original = new M68k(bytes(first.id), m.trap.bind(m))
+  original.frame(first.ticks - 1)
+  assert.equal(m.caption, lines[0])
+  const motif = [0, 16, 32, 48].map((tick) => {
+    original.frame(tick)
+    return m.notes[3]
+  })
+  for (const start of [32, 2 * 192, 8 * 192]) {
+    assert.deepEqual(
+      motif.map((_, i) => music[start + i * 16][3]),
+      motif,
+    )
+  }
+})

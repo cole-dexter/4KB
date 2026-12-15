@@ -55,7 +55,7 @@ const disks = catalog.map((item, i) => {
     issue = document.createElement('canvas')
   name.className = 'name'
   issue.className = 'issue'
-  label(name, item.title.toUpperCase(), 1, '#202338')
+  label(name, (item.label ?? item.title).toUpperCase(), 1, '#202338')
   label(issue, 'DISK ' + String(i + 1).padStart(2, '0'), 1, '#423143')
   button.append(name, issue)
   pocket.append(button)

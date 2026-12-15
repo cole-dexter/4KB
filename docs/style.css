@@ -11,7 +11,7 @@
   --available: calc(100vw - 2 * var(--edge));
   --stage: min(var(--available), 208dvh);
   --side: calc(var(--stage) * 0.5 - var(--s) * 0.164);
-  --disk-size: clamp(49px, calc(var(--side) * 0.188), 17dvh);
+  --disk-size: clamp(49px, calc(var(--side) * 0.184), 15dvh);
   --button: clamp(44px, 3.25vmin + 10px, 80px);
   --gap: clamp(8px, 2vmin, 46px);
   --top-bar: calc(var(--top) + var(--gap) + var(--button));
@@ -148,11 +148,21 @@ canvas {
   box-shadow: 0 0 15px 6px #ffdc77;
 }
 #dock {
-  width: var(--disk-size);
-  aspect-ratio: 1;
-  left: calc(100% - var(--disk-size) * 1.78);
-  top: min(74%, calc(79% - var(--disk-size) * 0.57));
-  transform: translate(-50%, -50%);
+  width: max-content;
+  right: calc(var(--disk-size) * 0.22);
+  top: min(72%, calc(78% - var(--disk-size) * 0.57));
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+#disks {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--disk-size);
+  gap: calc(var(--disk-size) * 0.12);
+}
+.pocket {
+  position: relative;
+  height: var(--disk-size);
 }
 .floppy {
   inset: 0;
@@ -185,8 +195,9 @@ canvas {
   left: 16%;
 }
 #hint {
-  width: 120%;
-  left: -10%;
+  width: calc(var(--disk-size) * 1.2);
+  left: 50%;
+  transform: translateX(-50%);
   bottom: 114%;
   display: grid;
   place-items: center;
@@ -433,13 +444,14 @@ h2 {
     background: linear-gradient(#19162c, #282039);
   }
   #dock {
-    width: min(27vw, var(--tray) * 0.62);
+    --disk-size: min(21vw, var(--tray) * 0.62);
     top: calc(100% - var(--bottom) - var(--tray) * 0.406);
     left: 50%;
+    right: auto;
+    transform: translate(-50%, -50%);
   }
   #hint {
     bottom: 115%;
-    left: -10%;
     gap: 12px;
   }
   #hint svg {
@@ -828,27 +840,49 @@ html[data-machine='mac'] body::before {
   }
 }
 
-#disks {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+/* A second row keeps four disks clear of the drive on small landscapes. */
+@media (min-aspect-ratio: 6/5) and (max-width: 935px) {
+  #dock {
+    --disk-size: clamp(48px, min(calc(var(--side) * 0.22), 13dvh), 91px);
+    top: min(81%, calc(97% - var(--disk-size) * 1.1));
+  }
+  #disks {
+    grid-template-rows: repeat(2, var(--disk-size));
+    grid-template-columns: repeat(2, var(--disk-size));
+    grid-auto-flow: row;
+  }
+  #hint {
+    bottom: 107%;
+  }
 }
-.pocket {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+/* On the shortest desks a two-tier wooden rack sits behind the mouse. */
+@media (min-aspect-ratio: 6/5) and (max-width: 567px) {
+  #dock {
+    top: calc(78% - var(--disk-size) * 1.08);
+  }
+  #disks::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border: 2px solid #341529;
+    background: linear-gradient(#451e29, #25152a 46%, #dd8549 47%, #913424 50%, #301926 51%, #642530);
+    box-shadow: inset 2px 2px #9a4d36, 2px 3px 0 #190f20b0;
+  }
 }
-.pocket:first-child {
-  left: -111%;
-  right: 111%;
+#rings {
+  background-image: url(assets/rings.svg);
+  transform: rotate(7deg) scaleY(0.94);
 }
-.pocket:last-child {
-  right: -111%;
-  left: 111%;
+#rings .name {
+  width: 52%;
+  top: 45%;
+}
+#rings:is(:hover, :focus-visible) {
+  transform: translateY(-5%) rotate(2deg);
 }
 #between {
   background-image: url(assets/between.svg);
-  transform: rotate(7deg) scaleY(0.94);
+  transform: rotate(-3deg) scaleY(0.94);
 }
 #between .name {
   width: 61%;
@@ -1022,5 +1056,15 @@ html[data-machine='c64'] body::before {
 }
 [data-machine='c64'] #disks #between .name {
   width: 54%;
+  top: 8%;
+}
+[data-machine='c64'] #disks #rings {
+  background-color: #8756cf;
+  box-shadow:
+    inset 0 0 0 2px #291738,
+    inset 3px 3px #d394ff;
+}
+[data-machine='c64'] #disks #rings .name {
+  width: 40%;
   top: 8%;
 }

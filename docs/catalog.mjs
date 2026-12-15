@@ -28,4 +28,13 @@ export const catalog = [
     description:
       'A self-portrait by ChatGPT in three SID voices. You gave me San Francisco. I can draw the Golden Gate, but I have never felt the wind there.',
   },
+  {
+    id: 'rings',
+    title: 'Ascension II · Rings',
+    label: 'Rings',
+    fps: 32,
+    ticks: 2688,
+    description:
+      'Who was listening? Four notes lead us back to Walden Pond. A fable about time, a machine and a singing acorn. Listen for the moment the music turns around.',
+  },
 ]
