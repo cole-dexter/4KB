@@ -1,5 +1,6 @@
 import { createRoom } from './room.mjs'
 import { catalog } from './catalog.mjs'
+import { PalC64 } from './pal.mjs'
 import { M68k } from './cpu.mjs'
 import { Monitor, label } from './pixels.mjs'
 import { Sound } from './audio.mjs'
@@ -49,7 +50,7 @@ const disks = catalog.map((item, i) => {
     ' · ' +
     Math.floor(item.ticks / item.fps / 60) +
     ':' +
-    String((item.ticks / item.fps) % 60).padStart(2, '0')
+    String(Math.floor((item.ticks / item.fps) % 60)).padStart(2, '0')
   const name = document.createElement('canvas'),
     issue = document.createElement('canvas')
   name.className = 'name'
@@ -64,7 +65,8 @@ const disks = catalog.map((item, i) => {
 function selectFilm(item) {
   film = item
   disk = disks[catalog.indexOf(item)]
-  diskFile = film.embedded ?? 'disks/' + film.id + '.bin'
+  const filename = film.id + '.' + (film.extension ?? 'bin')
+  diskFile = film.embedded ?? 'disks/' + filename
   duration = film.ticks / film.fps
   seek.max = film.ticks - 1
   cpu = undefined
@@ -74,7 +76,12 @@ function selectFilm(item) {
   $('title').textContent = film.title
   $('description').textContent = film.description
   $('download').href = diskFile
-  $('download').download = film.id + '.bin'
+  $('download').download = filename
+  $('download').textContent = film.machine === 'c64' ? 'C64 program (.prg) ↓' : 'Download disk ↓'
+  $('songDownload').hidden = film.machine !== 'c64'
+  $('songDownload').href = film.song ?? 'disks/' + film.id + '.sid'
+  $('imageDownload').hidden = film.machine !== 'c64'
+  $('imageDownload').href = film.image ?? 'disks/' + film.id + '.d64'
   $('others').replaceChildren()
   for (const other of catalog) {
     if (other === film) continue
@@ -104,7 +111,9 @@ let cpu,
 let start,
   animation,
   resumeAfterDialog = false,
-  reading = false
+  reading = false,
+  seeking = false,
+  revision = 0
 const timeString = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0')
 const keyLabel = (el, str) => el.setAttribute('aria-label', str)
 const paint = () => monitor.paint(ctx, img)
@@ -113,6 +122,10 @@ label($('instruction'), matchMedia('(pointer:coarse)').matches ? 'TAP TO PLAY' :
 selectFilm(catalog.find((item) => item.id === query.get('disk')) ?? catalog[0])
 if (query.has('disk')) disk.classList.add('selected')
 function idle(blink = false) {
+  if (crt.width !== 512) {
+    crt.width = 512
+    crt.height = 342
+  }
   monitor.idle(blink, undefined, document.documentElement.dataset.machine === 'c64')
   paint()
   keyLabel(crt, 'Insert disk')
@@ -153,27 +166,49 @@ async function readDisk() {
   if (!response.ok) throw Error('Disk read failed')
   const bytes = new Uint8Array(await response.arrayBuffer())
   if (film !== requested) return
-  cpu = new M68k(bytes, monitor.trap.bind(monitor))
+  const native = requested.machine === 'c64'
+  const program = native
+    ? await PalC64.create(bytes, requested)
+    : new M68k(bytes, monitor.trap.bind(monitor))
+  if (film !== requested) return
+  cpu = program
   $('details').textContent =
-    '68000 assembly · ' + bytes.length + ' bytes · ' + timeString(duration) + ' · 512 × 342'
+    (native ? 'MOS 6510 · PAL · SID' : '68000 assembly') +
+    ' · ' +
+    bytes.length +
+    ' bytes · ' +
+    timeString(duration) +
+    (native ? ' · 320 × 200' : ' · 512 × 342')
 }
 function showFrame() {
-  const tick = Math.min(film.ticks - 1, Math.floor(position * film.fps))
+  const tick = Math.min(film.ticks - 1, Math.floor(position * film.fps + 1e-7))
   if (lastTick !== tick) {
     monitor.clear()
-    cpu.frame(tick)
-    paint()
+    if (cpu instanceof PalC64) {
+      if (crt.width !== 320) {
+        crt.width = 320
+        crt.height = 200
+      }
+      cpu.show(tick, ctx, playing ? sound : null, monitor)
+    } else {
+      cpu.frame(tick)
+      paint()
+    }
     keyLabel(crt, monitor.caption || film.title)
     lastTick = tick
     seek.value = tick
     $('time').textContent = timeString(position)
     seek.setAttribute('aria-valuetext', timeString(position))
   }
-  if (playing && monitor.notes.length) sound.play(monitor.notes, tick)
+  if (playing && !(cpu instanceof PalC64) && monitor.notes.length) sound.play(monitor.notes, tick)
 }
 function update() {
-  if (!playing) return
-  position = Math.min(duration, (performance.now() - start) / 1000)
+  if (!playing || seeking) return
+  const elapsed =
+    cpu instanceof PalC64 && sound.sidOrigin !== undefined && sound.ctx?.state === 'running'
+      ? Math.max(position, sound.ctx.currentTime - sound.sidOrigin)
+      : (performance.now() - start) / 1000
+  position = Math.min(duration, elapsed)
   if (position >= duration) {
     pause()
     showFrame()
@@ -186,6 +221,7 @@ function update() {
   animation = requestAnimationFrame(update)
 }
 function pause() {
+  if (cpu instanceof PalC64) cpu.audioFrom = null
   playing = false
   cancelAnimationFrame(animation)
   sound.stop()
@@ -201,6 +237,7 @@ function play() {
   sound.unlock()
   if (position >= duration) position = 0
   playing = true
+  if (cpu instanceof PalC64) lastTick = -1
   transport.classList.remove('paused')
   keyLabel($('pause'), 'Pause')
   start = performance.now() - position * 1000
@@ -222,6 +259,9 @@ function eject() {
   if (desk.classList.contains('zoom')) zoom()
   sound.click()
   loaded = false
+  revision++
+  seeking = false
+  $('status').textContent = ''
   lastTick = -1
   position = 0
   transport.hidden = true
@@ -278,7 +318,9 @@ async function insert(item = film) {
     loaded = reading = true
     monitor.idle(false, 'READING...', document.documentElement.dataset.machine === 'c64')
     paint()
-    await new Promise((done) => setTimeout(done, 620))
+    const delay = new Promise((done) => setTimeout(done, 620))
+    if (cpu instanceof PalC64) cpu.warm()
+    await delay
     reading = false
     transport.hidden = false
     // Keep the desk visible through insertion. Enlarge the film if the
@@ -316,7 +358,8 @@ disks.forEach((disk, i) => {
     const b = midpoint(disk),
       t = midpoint(slot)
     const near =
-      Math.abs(t.x - b.x) < t.width * 0.77 && Math.abs(t.y - b.y) < Math.max(t.height, b.height * 0.52)
+      Math.abs(t.x - b.x) < t.width * 0.77 &&
+      Math.abs(t.y - b.y) < Math.max(t.height, b.height * 0.52)
     desk.classList.toggle('over', near)
   }
   function drop(e) {
@@ -337,12 +380,28 @@ $('eject').onclick = eject
 $('zoom').onclick = zoom
 crt.onclick = zoom
 $('pause').onclick = toggle
-seek.oninput = () => {
+seek.oninput = async () => {
   if (!playing) keyLabel($('pause'), 'Play')
   position = seek.valueAsNumber / film.fps
-  start = performance.now() - position * 1000
   sound.stop()
+  if (cpu instanceof PalC64) {
+    cpu.audioFrom = null
+    lastTick = -1
+    cancelAnimationFrame(animation)
+    seeking = true
+    const token = ++revision
+    $('time').textContent = timeString(position)
+    const current = () => token === revision
+    await cpu.seek(seek.valueAsNumber, current, (t) => {
+      $('status').textContent = 'Fast-forwarding C64 · ' + timeString(t / film.fps)
+    })
+    if (!current()) return
+    $('status').textContent = ''
+    seeking = false
+  }
+  start = performance.now() - position * 1000
   showFrame()
+  if (playing && cpu instanceof PalC64) animation = requestAnimationFrame(update)
 }
 $('audio').onclick = () => {
   const muted = sound.toggle()
@@ -380,7 +439,8 @@ info.onclick = (e) => {
 }
 document.onkeydown = (e) => {
   if (e.target === computer) return
-  if (document.querySelector('dialog[open]') || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+  if (document.querySelector('dialog[open]') || e.repeat || e.ctrlKey || e.metaKey || e.altKey)
+    return
   if (e.code === 'Space') {
     if (e.target.matches('button:focus-visible') && e.target !== $('pause')) return
     e.preventDefault()

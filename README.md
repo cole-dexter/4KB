@@ -1,12 +1,20 @@
 # 4KB Demos
 
-[Play Abyss](https://cole-dexter.github.io/4KB/?disk=abyss) · [Play Ascension](https://cole-dexter.github.io/4KB/?disk=ascension)
+[Play Between](https://cole-dexter.github.io/4KB/?disk=between) · [Play Abyss](https://cole-dexter.github.io/4KB/?disk=abyss) · [Play Ascension](https://cole-dexter.github.io/4KB/?disk=ascension)
 
 Use the **Mac / C64** menu at the top to switch computers. Automatic selects Macintosh on macOS, iOS and iPadOS, and Commodore 64 elsewhere. An explicit choice persists in this browser when storage is available. Select Automatic to clear it. Switching desks keeps your place in the film.
 
 The C64 desk pairs a breadbin keyboard with a 1702 monitor, a 1541 drive and 5¼-inch floppy jackets. Click the Commodore badge for a chime.
 
-Drag either floppy into the drive, or click or tap it. The slot and Space start the selected disk. To change films, eject with E or insert the other disk while the desk is visible.
+Drag a floppy into the drive, or click or tap it. The slot and Space start the selected disk. To change films, eject with E or insert the other disk while the desk is visible.
+
+**Disk 03 · Between** is a self-portrait by ChatGPT. A question about home becomes a field of letters, the Golden Gate Bridge and one light moving across San Francisco. The tune opens with two voices. Listen for a third voice to enter when the first letters fall.
+
+[6510 source](src/between.asm) · [Score](src/score.inc) · [4,000-byte PRG](docs/disks/between.prg) · [1541 disk image](docs/disks/between.d64) · [SID soundtrack](docs/disks/between.sid)
+
+The orange disk runs for 3,840 PAL frames, about 76.6 seconds. The Commodore program draws a 320 × 200 bitmap, expands seven title letters into VIC-II sprites, and plays music from a raster interrupt. The three SID voices carry a pulse melody, a triangle bass and a broken chord interleaved with short noise bursts. The closing phrase moves from D minor to a D major melody with an added ninth.
+
+To play on a PAL C64, mount the D64 in drive 8, type `LOAD"BETWEEN",8,1` and then `RUN`. In VICE you can also autostart the PRG. Reset after the final frame. The D64 is a 174,848-byte disk container with just one file. The PSID is a standalone music player built from the same score. The PRG needs neither of these files to play.
 
 **Disk 02 · Abyss** follows a tiny survey craft into the midnight zone. Its three-note call travels through a shoal, a glowing jellyfish and a wireframe canyon. Listen for the reply an octave down.
 
@@ -24,9 +32,9 @@ The opening echoes Thoreau’s *Walden* and Emerson’s *Nature*. The technologi
 
 ## Explore the studio
 
-Click the lamp to dim the room or the window to cycle through sunset, rain and moonlight. Tap the Saturn print to watch the moons orbit on the idle screen. Click the screen or press Escape to return. On narrow displays, use the side arrows to look around.
+Click the lamp to dim the room or the window to cycle through sunset, rain and moonlight over San Francisco. Watch the ferry cross the bay beneath the Golden Gate, with the Transamerica Pyramid to the right. Tap the Saturn print to watch the moons orbit on the idle screen. Click the screen or press Escape to return. On narrow displays, use the side arrows to look around.
 
-Play notes by dragging over the illustrated keyboard or pressing A S D G H J K L ; while the Mac is idle. During the film, the keys light up with the melody. The mouse starts the disk or toggles playback. Try the mug, the plant and the rainbow badge too.
+Play notes by dragging over the illustrated keyboard or pressing A S D G H J K L ; while the computer is idle. During the film, the keys light up with the melody. The mouse starts the disk or toggles playback. Try the mug, the plant and the rainbow badge too.
 
 The books by the coffee contain excerpts from Thoreau and Emerson. The shelf holds notes on the imagery. Reading pauses the film. The speaker button mutes both room sounds and music. The room follows your system’s reduced motion preference.
 
@@ -36,7 +44,7 @@ The layout follows the available browser height as mobile toolbars move. On comp
 
 ## Play locally
 
-With Python 3, run `make serve` and open <http://localhost:3000/>. Both disks are checked in. No package installation, Apple ROM, or external service is needed to play. Run `make offline` with Node.js to produce a self-contained `build/4kb-demos.html` for offline playback.
+With Python 3, run `make serve` and open <http://localhost:3000/>. All three programs and both emulators are checked in. A modern browser with WebAssembly can play them without ROMs or external services. Run `make offline` with Node.js to produce a self-contained `build/4kb-demos.html` for offline playback.
 
 | Action | Control |
 | --- | --- |
@@ -50,13 +58,16 @@ With Python 3, run `make serve` and open <http://localhost:3000/>. Both disks ar
 
 ## What fits in 4 KB
 
-Each raw big-endian machine-code file is **4,000 bytes**. It includes the scene logic, geometry, sine table, captions and music data. The limit is 4,096 bytes per demo. The browser supplies an interpreter, drawing primitives, font, oscillators and the surrounding desk. These host components are outside the size limit.
+Each program is **4,000 bytes**. The upper limit is 4,096 bytes per demo. The browser, emulators, floppy art and room are outside that budget. Both desks accept all disks. The disk determines which emulator runs.
 
-Both desks run the same 68000 programs. The Commodore setup simulates the appearance and sounds of the hardware without emulating a 6510 CPU or BASIC. The 512 × 342 display has a simulated CRT treatment with monochrome and indexed-color modes. The emulator implements the 68000 instructions used here and a custom graphics and sound monitor. It does not emulate Macintosh ROM services, System Software, physical drive timing or the original one-bit display. The disks run on this monitor. They cannot boot a physical Macintosh. The desk backdrops were created with generative image tools. The floppies, screen, program and interactions are rendered separately.
+- **Between** includes its load address, BASIC launcher, machine code, geometry, custom font, captions, music driver and score. The [PAL core](emulator/README.md) runs the actual 6510 instructions. Video and audio come from VIC-II and SID emulation. A first seek into an unseen part of the film runs the intervening frames at high speed. The player saves checkpoints to make subsequent seeks faster.
+- **Ascension** and **Abyss** are big-endian 68000 binaries. The [monitor](MONITOR.md) provides drawing primitives, a font and oscillators for the 512 × 342 display. These programs target our monitor and cannot boot a physical Macintosh.
+
+The studio backdrops were created with generative image tools. The San Francisco view, floppies, screen and interactions are rendered separately.
 
 ## Build and verify
 
-Install GNU Make and GNU Binutils for m68k (Debian/Ubuntu package `binutils-m68k-linux-gnu`). Node.js 22 or later runs the tests and offline packer.
+Install GNU Make, 64tass and GNU Binutils for m68k (Debian packages `make`, `64tass`, `binutils-m68k-linux-gnu`). Node.js 22 or later runs the tests and offline packer.
 
 ```sh
 make -B
@@ -64,20 +75,22 @@ make test
 make offline
 ```
 
-Use `make CROSS=m68k-elf-` with an alternative GNU cross toolchain. The Makefile assembles for the original 68000, links at address zero and rejects oversized output before replacing a disk. To confirm reproducibility, run `git diff --exit-code -- docs/disks` after rebuilding.
+Use `make CROSS=m68k-elf-` with an alternative GNU cross toolchain. The Makefile uses 64tass for the C64 and assembles the 68000 programs at address zero. Both paths reject oversized binaries. To confirm reproducibility, run `git diff --exit-code -- docs/disks` after rebuilding.
 
 The following checks are optional. Run them from the repository root.
 
+- Run `tests/vice.sh` with VICE (`c1541`, `x64sc`) installed to extract the PRG, compare it with a fresh build and run to the final frame in the independent emulator. See [emulator details](emulator/README.md).
+- Run `node tests/between.cjs` and `ENGINE=webkit node tests/between.cjs` for C64 audio, video, disk swaps, seeking, replay and offline touch checks using Playwright.
 - Install `machine68k==0.5.3` in a Python virtual environment and run `python3 tests/reference.py ascension` and `python3 tests/reference.py abyss`. This runs the program on Musashi, comparing a digest of every frame’s monitor calls against the JavaScript CPU.
 - With Playwright and Chromium installed, start `make serve` in another terminal. Run `node tests/browser.cjs` after `make offline`. Set `CHROMIUM` to a system Chromium path if needed. Set `BASE_URL` to check a published copy instead of localhost.
 - Run `node tests/computer.cjs` and `ENGINE=webkit node tests/computer.cjs` to check the OS defaults and saved selection.
 - Run `node tests/responsive.cjs` and `ENGINE=webkit node tests/responsive.cjs` with the corresponding Playwright browsers installed. These check touch interactions, window resizing, portrait, landscape, simulated cutout insets, control reachability and playback at 27 viewport sizes. Set `WEBKIT` or `CHROMIUM` for custom executables.
 
-## Add a disk
+## Add a 68000 disk
 
 1. Create `src/<id>.s` with a global `start` at the first byte. Follow the [monitor reference](MONITOR.md). Each frame must be independently renderable so seeking works.
 2. Add the disk to [the catalog](docs/catalog.mjs). Give it a stable ID, short label, tick count, rate and description. The first entry is the default. Each disk gets a URL ending in `?disk=<id>`. The info window links to other disks automatically.
-3. The catalog generates a floppy button with a pixel label for each disk. For custom artwork, add an SVG in `docs/assets`, target the disk ID in `docs/style.css` and embed the SVG in `tools/offline.mjs`. Update the pocket positions for more than two floppies and include the new button in the viewport checks.
+3. The catalog generates a floppy button with a pixel label for each disk. For custom artwork, add an SVG in `docs/assets`, target the disk ID in `docs/style.css` and embed the SVG in `tools/offline.mjs`. Update the pocket positions for more than three floppies and include the new button in the viewport checks.
 4. Run `make -B test offline`, check the film on the desk, then commit the source, catalog and generated `docs/disks/<id>.bin`.
 
 ## GitHub Pages

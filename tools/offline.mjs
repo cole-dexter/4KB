@@ -7,13 +7,16 @@ const url = (type, path) =>
   'data:' + type + ';base64,' + readFileSync('docs/' + path).toString('base64')
 const disks = catalog.map((d) => ({
   ...d,
-  embedded: url('application/octet-stream', 'disks/' + d.id + '.bin'),
+  song: d.machine === 'c64' ? url('audio/prs.sid', 'disks/' + d.id + '.sid') : undefined,
+  image:
+    d.machine === 'c64' ? url('application/octet-stream', 'disks/' + d.id + '.d64') : undefined,
+  embedded: url('application/octet-stream', 'disks/' + d.id + '.' + (d.extension ?? 'bin')),
 }))
 const js =
   'const catalog = ' +
   JSON.stringify(disks) +
   '\n' +
-  ['pixels', 'cpu', 'audio', 'room', 'desk']
+  ['pixels', 'cpu', 'pal', 'audio', 'room', 'desk']
     .map((name) =>
       read(name + '.mjs')
         .replace(/^import .*$/gm, '')
@@ -30,6 +33,8 @@ const html = read('index.html')
     '<script type="module" src="desk.mjs"></script>',
     () => '<script type="module">' + js + '</script>',
   )
+  .replaceAll("'pal.wasm'", "'" + url('application/wasm', 'pal.wasm') + "'")
+  .replaceAll('assets/between.svg', url('image/svg+xml', 'assets/between.svg'))
   .replaceAll('assets/abyss.svg', url('image/svg+xml', 'assets/abyss.svg'))
   .replaceAll('assets/disk.svg', url('image/svg+xml', 'assets/disk.svg'))
   .replaceAll('assets/c64.png', url('image/png', 'assets/c64.png'))

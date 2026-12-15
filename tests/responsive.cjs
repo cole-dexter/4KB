@@ -68,7 +68,7 @@ async function run(browser) {
   }
   for (const size of sizes) {
     await resize(size)
-    await check('nav button,#computer,#disk,#abyss,#hint,#glass,#slot,#pan button,h1')
+    await check('nav button,#computer,#disk,#abyss,#between,#hint,#glass,#slot,#pan button,h1')
     if (process.env.CAPTURES && [320, 844, 768, 800, 5120].includes(size[0]))
       await page.screenshot({ path: '/tmp/idle' + size[0] + '.png' })
   }
@@ -76,7 +76,7 @@ async function run(browser) {
   await page.evaluate(() => {
     document.documentElement.style.cssText = '--top:59px;--bottom:34px'
   })
-  await check('nav button,#computer,#disk,#abyss,#hint,#glass,#slot,#pan button,h1')
+  await check('nav button,#computer,#disk,#abyss,#between,#hint,#glass,#slot,#pan button,h1')
   await page.tap('#pan button:first-child')
   await page.tap('#lamp')
   await page.tap('#pan button:last-child')

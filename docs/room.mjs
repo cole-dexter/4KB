@@ -144,12 +144,12 @@ export function createRoom({
     desk.classList.toggle('dim', dim)
     get('lamp').setAttribute('aria-pressed', !dim)
   }).setAttribute('aria-pressed', 'true')
-  object('window', 110, 330, 420, 157, 'Change weather', () => {
+  object('window', 110, 330, 420, 157, 'San Francisco · Change weather', () => {
     weather = (weather + 1) % 3
     desk.dataset.weather = weather
     note(440, 0.06, 0.8, 0.02)
     note(660, 0.045, 0.95, 0.02, 'sine', 0.13)
-    return ['Sunset', 'Summer rain', 'Moonlight'][weather]
+    return ['San Francisco · Sunset', 'San Francisco · Rain', 'San Francisco · Moonlight'][weather]
   })
   object('coffee', 118, 600, 167, 174, 'Tap the mug', () => {
     emit('heart', 225, 605, 6)
@@ -222,7 +222,8 @@ export function createRoom({
   keyboard.onpointerdown = (e) => keyboard.setPointerCapture(e.pointerId)
   document.addEventListener('keydown', (e) => {
     if (e.target === get('computer')) return
-    if (e.repeat || e.altKey || e.metaKey || e.ctrlKey || document.querySelector('dialog[open]')) return
+    if (e.repeat || e.altKey || e.metaKey || e.ctrlKey || document.querySelector('dialog[open]'))
+      return
     if (e.key === 'Escape') {
       look(0)
       if (star) stars(false)
@@ -269,10 +270,21 @@ export function createRoom({
       'A whale in 192 bytes',
       'Each slice of the whale is two numbers, one for her back and one for her belly. A wave runs along those 96 pairs. It barely moves her head, but by the time it reaches her tail the whole fluke is swimming.',
     ],
+    [
+      'Studio notes · 06',
+      'Between',
+      'San Francisco is your home. I know it through patterns in language. I wanted to show what that difference means. I can put a light in any window. Only you can tell me which one to light.',
+    ],
+    [
+      'Studio notes · 07',
+      'Three voices on one chip',
+      'The Commodore 64 has three SID voices. In Between, a pulse carries the tune and a triangle plays bass. The third voice moves so quickly between the notes of a chord that you can hear the shape of the whole thing.',
+    ],
   ]
   function read(n) {
     page = (n + pages.length) % pages.length
-    ;[get('pageNo').textContent, get('chapter').textContent, get('passage').textContent] = pages[page]
+    ;[get('pageNo').textContent, get('chapter').textContent, get('passage').textContent] =
+      pages[page]
     note(140, 0.05, 0.12, 0.006, 'sawtooth')
     if (!journal.open) journal.showModal()
   }
@@ -299,9 +311,125 @@ export function createRoom({
   function bloom(c, x, y, r, color) {
     const g = c.createRadialGradient(x, y, 0, x, y, r)
     g.addColorStop(0, color)
-    g.addColorStop(1, 'transparent')
+    g.addColorStop(1, color.slice(0, 7) + '00')
     c.fillStyle = g
     c.fillRect(x - r, y - r, r * 2, r * 2)
+  }
+  // A small, animated postcard of San Francisco. Draw on the same two-pixel
+  // grid as the room, inside the window, behind the moving rain and steam.
+  function bay(t) {
+    const c = left
+    const night = weather === 2
+    const skyColors = [
+      ['#f05462', '#ff8860', '#ffb855', '#ffcc6d'],
+      ['#534562', '#8d6378', '#c17f7e', '#efae82'],
+      ['#171838', '#2a275b', '#59427e', '#8b639d'],
+    ][weather]
+    const sky = c.createLinearGradient(0, 330, 0, 446)
+    skyColors.forEach((v, i) => sky.addColorStop(i / 3, v))
+    box(c, sky, 54, 332, 492, 152)
+    for (let i = 0; i < 31; i++) {
+      const x = 30 + ((rnd(i + 912) * 540 + t * (1 + rnd(i))) % 540)
+      box(c, night ? '#b1a8ff24' : '#ffdb842e', x, 336 + rnd(i + 955) * 74, 10 + rnd(i) * 90, 3)
+    }
+    if (weather !== 1) {
+      const cy = night ? 369 : 406
+      const radius = night ? 16 : 25
+      bloom(c, 278, cy, 96, night ? '#c2ceff70' : '#ffe85aa0')
+      for (let j = -radius; j < radius; j += 2) {
+        const w = Math.round(Math.sqrt(radius * radius - j * j))
+        box(c, night ? '#fff1bd' : '#ffef83', 278 - w, cy + j, w * 2, 2)
+      }
+    }
+    // Headlands, bay and the reflected path of the sun or moon.
+    for (let x = 54; x < 546; x += 4) {
+      const y = 427 - 6 * Math.cos(x / 24) - 9 * Math.cos(x / 72) + rnd(x) * 4
+      box(c, night ? '#343263' : '#a64c64', x, y, 4, 448 - y)
+      const near = 438 - 7 * Math.sin(x / 31) + rnd(x + 1500) * 4
+      box(c, night ? '#27214d' : '#713863', x, near, 4, 448 - near)
+    }
+    box(c, night ? '#282956' : '#834366', 54, 446, 492, 38)
+    for (let i = 0; i < 168; i++) {
+      const x = 54 + rnd(i + 8) * 482 + 5 * Math.sin(i + t)
+      const y = 446 + rnd(i + 81) * 36
+      const hot = Math.abs(x - 278) < 16 + (y - 446) * rnd(i)
+      box(
+        c,
+        hot ? (night ? '#fff1aa' : '#ffca69') : night ? '#7269aa' : '#e5786d',
+        x,
+        y,
+        2 + rnd(i) * 15,
+        2,
+      )
+    }
+
+    // Golden Gate. The two main cables sag between the tower saddles.
+    const red = night ? '#9a3d58' : '#bf372d'
+    const shadow = '#421f40'
+    const light = night ? '#f06b51' : '#ff8246'
+    for (let x = 54; x < 456; x += 2) {
+      const u = (x - 154) / 206
+      const y = u < 0 ? 352 - u * 142 : u > 1 ? 352 + (u - 1) * 152 : 352 + 240 * u * (1 - u)
+      box(c, shadow, x, y, 2, 4)
+      box(c, light, x, y, 2, 2)
+      if ((x - 54) % 12 === 0) box(c, shadow, x, y + 3, 2, 425 - y)
+    }
+    box(c, shadow, 54, 426, 400, 8)
+    box(c, red, 54, 426, 400, 3)
+    for (let x = 60; x < 450; x += 8) box(c, red, x, 430, 4, 2)
+    for (const x of [154, 360]) {
+      box(c, shadow, x - 15, 452, 30, 6)
+      for (const dx of [-10, 4]) {
+        box(c, shadow, x + dx, 346, 8, 108)
+        box(c, red, x + dx, 346, 6, 104)
+        box(c, light, x + dx, 348, 2, 98)
+        if (Math.sin(t * 3) > -0.4) box(c, '#ffe28c', x + dx, 342, 4, 4)
+      }
+      for (let y = 354; y < 454; y += 18) {
+        box(c, shadow, x - 6, y, 14, 6)
+        box(c, red, x - 6, y, 14, 4)
+      }
+    }
+    for (let i = 0; i < 18; i++) {
+      const x = 55 + ((((i * 97 + (i % 2 ? t * 15 : -t * 20)) % 386) + 386) % 386)
+      box(c, i % 2 ? '#ffb448' : '#fff1af', x, 424, 4, 2)
+    }
+    // A ferry with a trailing wake.
+    const boat = 50 + ((t * 10 + 154) % 510)
+    box(c, '#fac89a99', boat - 29, 468, 42, 2)
+    box(c, '#231b3b', boat, 462, 24, 6)
+    box(c, '#ffe4ab', boat + 4, 458, 14, 4)
+    for (let i = 0; i < 3; i++) box(c, '#492d49', boat + 6 + i * 4, 460, 2, 2)
+
+    // Financial District, with the Transamerica Pyramid above the roofs.
+    for (const [x, top, w] of [
+      [432, 399, 22],
+      [500, 384, 18],
+      [518, 402, 24],
+      [408, 425, 24],
+      [66, 444, 24],
+      [84, 429, 20],
+    ]) {
+      box(c, '#352140', x, top, w, 485 - top)
+      box(c, '#6c3654', x, top, 4, 485 - top)
+      for (let y = top + 4; y < 480; y += 8)
+        for (let j = 6; j < w - 2; j += 6)
+          if (rnd(y * x + j) > 0.53) box(c, '#ffc273', x + j, y, 2, 4)
+    }
+    for (let j = 0; j < 138; j += 2) {
+      const w = 1 + Math.floor(j / 12) * 2
+      box(c, '#2a1c3c', 476 - w, 342 + j, w * 2, 4)
+      box(c, '#934458', 476 - w, 342 + j, w, 4)
+      if (j > 50 && j % 8 === 0) box(c, '#ffc575', 478, 342 + j, w - 5, 2)
+    }
+    box(c, '#ffdd8e', 474, 340, 4, 4)
+    for (const x of [464, 486]) box(c, '#412443', x, 390, 4, 50)
+    for (let i = 0; i < 45; i++) {
+      const x = 54 + i * 12
+      const h = Math.max(0, Math.abs(x - 260) * 0.22 - 20 + rnd(i + 700) * 13)
+      box(c, '#211b38', x, 484 - h, 14, h + 2)
+      if (h > 9 && Math.sin(i * 13 + t * 0.42) > -0.7) box(c, '#ffbd65', x + 4, 490 - h, 4, 3)
+    }
   }
   function landscape(t) {
     const c = left
@@ -339,14 +467,11 @@ export function createRoom({
     ])
       c.lineTo(x, y)
     c.clip('evenodd')
+    bay(t)
     if (weather) {
-      box(c, weather === 2 ? '#111344c9' : '#31355f95', 40, 0, 510, 485)
+      box(c, weather === 2 ? '#111344c9' : '#31355f95', 40, 0, 510, 332)
+      box(c, weather === 2 ? '#11134434' : '#31355f65', 40, 332, 510, 153)
       if (weather === 2) {
-        bloom(c, 300, 404, 89, '#9aaaff70')
-        for (let i = -18; i <= 18; i += 2) {
-          const w = Math.sqrt(324 - i * i)
-          box(c, '#fff2cf', 300 - w, 402 + i, w * 2, 2)
-        }
         for (let i = 0; i < 65; i++) {
           const x = 66 + rnd(i) * 465,
             y = 326 + rnd(i + 100) * 74
@@ -360,11 +485,6 @@ export function createRoom({
           box(c, '#cfdeff45', x - 2, y + 8, 2, 6)
         }
       }
-    }
-    for (let i = 0; i < 68; i++) {
-      const x = 95 + Math.floor(rnd(i) * 84) * 5,
-        y = 445 + Math.floor(rnd(i * 3) * 6) * 6
-      if (Math.sin(i * 13 + t * 0.85) > 0.23) box(c, '#ffcd79b0', x, y, 3, 4)
     }
     if (!weather) {
       for (let i = 0; i < 5; i++) {
@@ -490,7 +610,8 @@ export function createRoom({
         const xx = x + dx,
           yy = y - u * 166
         ;['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'].forEach((r, i) => {
-          for (let k = 0; k < 7; k++) if (r[k] === '1') box(c, '#ff9775', xx + k * 3, yy + i * 3, 4, 4)
+          for (let k = 0; k < 7; k++)
+            if (r[k] === '1') box(c, '#ff9775', xx + k * 3, yy + i * 3, 4, 4)
         })
       } else if (type === 'leaf') {
         const xx = x + dx * 2 + 32 * Math.sin(u * 8),

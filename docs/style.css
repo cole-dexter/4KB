@@ -11,6 +11,7 @@
   --available: calc(100vw - 2 * var(--edge));
   --stage: min(var(--available), 208dvh);
   --side: calc(var(--stage) * 0.5 - var(--s) * 0.164);
+  --disk-size: clamp(49px, calc(var(--side) * 0.188), 17dvh);
   --button: clamp(44px, 3.25vmin + 10px, 80px);
   --gap: clamp(8px, 2vmin, 46px);
   --top-bar: calc(var(--top) + var(--gap) + var(--button));
@@ -147,10 +148,10 @@ canvas {
   box-shadow: 0 0 15px 6px #ffdc77;
 }
 #dock {
-  width: clamp(50px, calc(var(--side) * 0.255), 18dvh);
+  width: var(--disk-size);
   aspect-ratio: 1;
-  left: calc(100% - var(--side) * 0.309);
-  top: min(80%, calc(100% - var(--bottom) - 12dvh));
+  left: calc(100% - var(--disk-size) * 1.78);
+  top: min(74%, calc(79% - var(--disk-size) * 0.57));
   transform: translate(-50%, -50%);
 }
 .floppy {
@@ -194,10 +195,10 @@ canvas {
   pointer-events: none;
 }
 #instruction {
-  width: 118%;
+  width: clamp(96px, 145%, 350px);
 }
 #hint svg {
-  width: 11%;
+  width: 14%;
   animation: bob 1.2s steps(4) infinite alternate;
 }
 @keyframes bob {
@@ -325,7 +326,11 @@ dialog button:hover {
   top: calc((100dvh + var(--top-bar) - var(--bottom-bar)) / 2);
   left: 50%;
   transform: translate(-50%, -50%);
-  width: min(96vw, var(--available), (100dvh - var(--top-bar) - var(--bottom-bar) - 14px) * 512 / 342);
+  width: min(
+    96vw,
+    var(--available),
+    (100dvh - var(--top-bar) - var(--bottom-bar) - 14px) * 512 / 342
+  );
   height: auto;
   aspect-ratio: 512/342;
   z-index: 2;
@@ -428,12 +433,12 @@ h2 {
     background: linear-gradient(#19162c, #282039);
   }
   #dock {
-    width: min(27vw, var(--tray) * 0.77);
-    top: calc(100% - var(--bottom) - var(--tray) / 2);
+    width: min(27vw, var(--tray) * 0.62);
+    top: calc(100% - var(--bottom) - var(--tray) * 0.406);
     left: 50%;
   }
   #hint {
-    bottom: 42%;
+    bottom: 115%;
     left: -10%;
     gap: 12px;
   }
@@ -765,11 +770,6 @@ h2 {
   #hint svg {
     width: 14px;
   }
-
-  #dock {
-    width: clamp(49px, calc(var(--side) * 0.256), 18dvh);
-    left: min(calc(100% - var(--side) * 0.31), calc(100% - 59px));
-  }
 }
 /* Keep dismissal available after scrolling through a long book or help page. */
 dialog form {
@@ -839,16 +839,41 @@ html[data-machine='mac'] body::before {
   pointer-events: none;
 }
 .pocket:first-child {
-  left: -55%;
-  right: 55%;
+  left: -111%;
+  right: 111%;
 }
 .pocket:last-child {
-  right: -55%;
-  left: 55%;
+  right: -111%;
+  left: 111%;
+}
+#between {
+  background-image: url(assets/between.svg);
+  transform: rotate(7deg) scaleY(0.94);
+}
+#between .name {
+  width: 61%;
+  top: 46%;
+}
+#between:is(:hover, :focus-visible) {
+  transform: translateY(-5%) rotate(3deg);
+}
+#imageDownload,
+#songDownload,
+#others a {
+  display: block;
+  margin-top: 12px;
+}
+#imageDownload[hidden],
+#songDownload[hidden] {
+  display: none;
+}
+#status:not(:empty) {
+  pointer-events: none;
+  text-align: center;
 }
 #abyss {
   background-image: url(assets/abyss.svg);
-  transform: rotate(7deg) scaleY(0.94);
+  transform: rotate(1deg) scaleY(0.94);
 }
 #abyss .name {
   width: 50%;
@@ -868,16 +893,8 @@ html[data-machine='mac'] body::before {
   z-index: 4;
 }
 @media not all and (min-aspect-ratio: 6/5) {
-  .pocket:first-child {
-    left: -118%;
-    right: 118%;
-  }
-  .pocket:last-child {
-    right: -118%;
-    left: 118%;
-  }
   #instruction {
-    width: 94%;
+    width: clamp(85px, 135%, 160px);
   }
 }
 
@@ -891,7 +908,9 @@ html[data-machine='mac'] body::before {
   height: var(--button);
   background: var(--plate);
   border: 2px solid #151322;
-  box-shadow: inset 0 0 0 1px #ffe8ca4a, 0 3px 0 #100c1eb3;
+  box-shadow:
+    inset 0 0 0 1px #ffe8ca4a,
+    0 3px 0 #100c1eb3;
   border-radius: 7px;
   font: bold clamp(15px, 1.6vmin, 28px) monospace;
 }
@@ -901,8 +920,12 @@ html[data-machine='mac'] body::before {
   border-top-color: currentColor;
   transform: translateY(25%);
 }
-#machine:hover { background: #463248; }
-#machine:focus-within { outline: 3px solid #ffd568; }
+#machine:hover {
+  background: #463248;
+}
+#machine:focus-within {
+  outline: 3px solid #ffd568;
+}
 #computer {
   position: absolute;
   inset: 0;
@@ -913,13 +936,19 @@ html[data-machine='mac'] body::before {
   font-size: 16px;
 }
 @media (max-width: 405px) {
-  #logo { width: min(100px, 100vw - 285px); }
+  #logo {
+    width: min(100px, 100vw - 285px);
+  }
 }
 @media (max-width: 355px) {
-  #logo { display: none; }
+  #logo {
+    display: none;
+  }
 }
 @media (min-aspect-ratio: 8/5) and (max-height: 520px) {
-  body:has(.zoom) #machine { display: none; }
+  body:has(.zoom) #machine {
+    display: none;
+  }
 }
 [data-machine='c64'] #scene,
 html[data-machine='c64'] body::before {
@@ -935,19 +964,33 @@ html[data-machine='c64'] body::before {
   width: 14.5% !important;
   height: 5% !important;
 }
-[data-machine='c64'] #keyboard { top: 78.3% !important; }
+[data-machine='c64'] #keyboard {
+  top: 78.3% !important;
+}
 
 /* A flexible 5.25-inch jacket, with the label clear of the hub. */
 [data-machine='c64'] #disks .floppy {
-  background: radial-gradient(circle at center, #110f1b 9%, #585064 10% 11%, #171522 12% 14%, transparent 15%),
-    linear-gradient(#ffe1af 0 78%, #f97455 78% 85%, #ffd451 85% 92%, #8ddba1 92%) 50% 8% / 86% 29% no-repeat,
+  background:
+    radial-gradient(
+      circle at center,
+      #110f1b 9%,
+      #585064 10% 11%,
+      #171522 12% 14%,
+      transparent 15%
+    ),
+    linear-gradient(#ffe1af 0 78%, #f97455 78% 85%, #ffd451 85% 92%, #8ddba1 92%) 50% 8% / 86% 29%
+      no-repeat,
     #302b3b;
   border-radius: 3%;
-  box-shadow: inset 0 0 0 2px #161321, inset 3px 3px #665773;
+  box-shadow:
+    inset 0 0 0 2px #161321,
+    inset 3px 3px #665773;
 }
 [data-machine='c64'] #disks #abyss {
   background-color: #136278;
-  box-shadow: inset 0 0 0 2px #121527, inset 3px 3px #58b9b4;
+  box-shadow:
+    inset 0 0 0 2px #121527,
+    inset 3px 3px #58b9b4;
 }
 [data-machine='c64'] #disks .floppy::after {
   content: '';
@@ -959,6 +1002,25 @@ html[data-machine='c64'] body::before {
   background: #14121c;
   box-shadow: 1px 1px #817585;
 }
-[data-machine='c64'] #disks .floppy .name { top: 9%; }
-[data-machine='c64'] #disks .floppy .issue { top: 20%; left: 31%; }
-[data-machine='c64'] #disks #abyss .name { width: 40%; top: 8%; }
+[data-machine='c64'] #disks .floppy .name {
+  top: 9%;
+}
+[data-machine='c64'] #disks .floppy .issue {
+  top: 20%;
+  left: 31%;
+}
+[data-machine='c64'] #disks #abyss .name {
+  width: 40%;
+  top: 8%;
+}
+
+[data-machine='c64'] #disks #between {
+  background-color: #dc5732;
+  box-shadow:
+    inset 0 0 0 2px #371b2c,
+    inset 3px 3px #ffb068;
+}
+[data-machine='c64'] #disks #between .name {
+  width: 54%;
+  top: 8%;
+}

@@ -5,7 +5,13 @@ import { catalog } from '../docs/catalog.mjs'
 import { M68k } from '../docs/cpu.mjs'
 import { Monitor } from '../docs/pixels.mjs'
 
-const bytes = (id) => readFileSync(new URL('../docs/disks/' + id + '.bin', import.meta.url))
+const bytes = (id) =>
+  readFileSync(
+    new URL(
+      '../docs/disks/' + id + '.' + (catalog.find((d) => d.id === id).extension ?? 'bin'),
+      import.meta.url,
+    ),
+  )
 test('catalog IDs are unique and every disk fits in 4 KiB', () => {
   assert.equal(new Set(catalog.map((d) => d.id)).size, catalog.length)
   for (const disk of catalog) {

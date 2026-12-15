@@ -1,4 +1,4 @@
-// Four MIDI-pitched voices. All pitch and harmony data come from the disk.
+// The 68000 monitor uses four MIDI-pitched voices. All pitch and harmony data come from the disk.
 export class Sound {
   muted = false
   voices = []
@@ -14,7 +14,8 @@ export class Sound {
   }
   toggle() {
     this.muted = !this.muted
-    if (this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : 0.65, this.ctx.currentTime, 0.02)
+    if (this.ctx)
+      this.master.gain.setTargetAtTime(this.muted ? 0 : 0.65, this.ctx.currentTime, 0.02)
     return this.muted
   }
   note(hz, gain, duration, attack, type = 'sine', delay = 0) {
@@ -38,7 +39,8 @@ export class Sound {
   click() {
     this.note(135, 0.22, 0.06, 0.003, 'square')
     this.note(92, 0.24, 0.13, 0.006, 'triangle', 0.06)
-    for (let i = 0; i < 8; i++) this.note(70 + i * 9, 0.034, 0.044, 0.002, 'sawtooth', 0.2 + i * 0.046)
+    for (let i = 0; i < 8; i++)
+      this.note(70 + i * 9, 0.034, 0.044, 0.002, 'sawtooth', 0.2 + i * 0.046)
   }
   play(notes, tick) {
     if (this.beat === tick >> 3) return
@@ -55,7 +57,31 @@ export class Sound {
     this.note(freq(3) * 2, 0.018, 0.55, 0.01)
     this.note(freq(3), 0.025, 1.15, 0.04, 'sine', 0.375)
   }
+  // The C64 supplies actual SID samples. Schedule adjacent buffers against
+  // the audio clock so display refresh jitter cannot introduce little gaps.
+  sidSources = new Set()
+  queueSID(pcm, offset, sampleRate) {
+    if (!this.ctx) return
+    const now = this.ctx.currentTime
+    if (!this.sidTime || this.sidTime < now) {
+      this.sidTime = now + 0.04
+      this.sidOrigin = this.sidTime - offset
+    }
+    const buffer = this.ctx.createBuffer(1, pcm.length, Math.round(sampleRate))
+    buffer.copyToChannel(pcm, 0)
+    const source = this.ctx.createBufferSource()
+    source.buffer = buffer
+    source.connect(this.master)
+    this.sidSources.add(source)
+    source.onended = () => this.sidSources.delete(source)
+    source.start(this.sidTime)
+    this.sidTime += buffer.duration
+  }
   stop() {
+    for (const source of this.sidSources) source.stop()
+    this.sidSources.clear()
+    this.sidTime = 0
+    this.sidOrigin = undefined
     this.beat = undefined
     for (const amp of this.voices) {
       amp.gain.cancelScheduledValues(this.ctx.currentTime)

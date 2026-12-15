@@ -7,7 +7,7 @@
     <title>4KB Demos — Ascension</title>
     <meta
       name="description"
-      content="Choose a floppy for the virtual Macintosh or Commodore 64. Explore the stars in Ascension or dive beneath the waves in Abyss, two 4 KB assembly films."
+      content="Choose a floppy for the virtual Macintosh or Commodore 64. Three 4 KB assembly films, including Between, a native C64 portrait with SID music set in San Francisco."
     />
     <link rel="icon" href="assets/disk.svg" />
     <link rel="stylesheet" href="style.css" />
@@ -99,14 +99,16 @@
       </p>
       <p id="details"></p>
       <p>
-        Drag the floppy to the drive or tap it to begin. On small screens the film opens enlarged. Tap
-        the film to return to the desk. Press Space to pause, Z to enlarge the screen, M for sound, F
-        for fullscreen and E to eject.
+        Drag the floppy to the drive or tap it to begin. On small screens the film opens enlarged.
+        Tap the film to return to the desk. Press Space to pause, Z to enlarge the screen, M for
+        sound, F for fullscreen and E to eject.
       </p>
       <a id="download" download>Download disk ↓</a>
+      <a id="imageDownload" download="between.d64" hidden>1541 disk image (.d64) ↓</a>
+      <a id="songDownload" download="between.sid" hidden>SID soundtrack (.sid) ↓</a>
       <div id="others"></div>
     </dialog>
-    <noscript>Turn on JavaScript to use the 68000 emulator.</noscript>
+    <noscript>Turn on JavaScript to use the assembly emulators.</noscript>
     <div role="status" id="status"></div>
     <dialog id="journal" aria-labelledby="chapter">
       <form method="dialog"><button aria-label="Close book">×</button></form>

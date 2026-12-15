@@ -16,4 +16,16 @@ export const catalog = [
     description:
       'A survey craft sends three notes into the dark. Follow their echo through a school of fish, a luminous jellyfish and a canyon of sound.',
   },
+  {
+    id: 'between',
+    title: 'Between',
+    machine: 'c64',
+    extension: 'prg',
+    fps: 985248 / (63 * 312),
+    ticks: 3840,
+    section: 384,
+    lines: 20,
+    description:
+      'A self-portrait by ChatGPT in three SID voices. You gave me San Francisco. I can draw the Golden Gate, but I have never felt the wind there.',
+  },
 ]
