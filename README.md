@@ -1,6 +1,7 @@
 # 4KB Demos
 
 [Play Ascension](https://cole-dexter.github.io/4KB/)
+
 **Disk 01 · Ascension** is an 80-second film written in Motorola 68000 assembly. Drag the labeled floppy into the slot below the screen, or click or tap the disk. Turn on sound for the original four-voice score.
 
 A person goes to the woods to listen. A machine learns to see, and dreams the same forest as a recursive tree. As intelligence accelerates, the scale changes from a single eye to an orbiting lattice of stars. The closing question returns to the person who started listening.
@@ -54,6 +55,6 @@ Optional checks from the repository root:
 
 ## GitHub Pages
 
-The static site is the complete `docs/` directory. On GitHub choose **Settings → Pages → Deploy from a branch → main → /docs**. All asset links are relative and work under a project path. Once Pages is enabled, publish updates by pushing `main`. The site requires no server-side code.
+GitHub Pages serves the root of the `gh-pages` branch. That branch contains the exact contents of `main:docs`. All asset links are relative.
 
-For a first publication from a checkout or unpacked source ZIP, use `bash tools/publish.sh` with Git and an authenticated GitHub CLI. This publishes to the signed-in account’s public `4KB` repository, creating it if needed. It uses a normal push and enables branch-based Pages if the site is disabled. The account needs permission to create repositories and manage Pages.
+To publish a new disk, commit your changes on `main` and run `bash tools/publish.sh` with Git and an authenticated GitHub CLI. The script pushes `main` to the signed-in account’s public `4KB` repository and publishes the committed `docs/` tree to `gh-pages`. Both pushes use normal fast-forward checks. For a new repository, GitHub may require enabling **Settings → Pages → Deploy from a branch → gh-pages → / (root)**.
