@@ -1,0 +1,58 @@
+# 4KB Demos
+
+**Disk 01 · Ascension** is an 80-second film written in Motorola 68000 assembly. Drag the labeled floppy into the slot below the screen, or click or tap the disk. Turn on sound for the original four-voice score.
+
+A person goes to the woods to listen. A machine learns to see, and dreams the same forest as a recursive tree. As intelligence accelerates, the scale changes from a single eye to an orbiting lattice of stars. The closing question returns to the person who started listening.
+
+The opening echoes Thoreau’s *Walden* and Emerson’s *Nature*. The technological singularity and gravitational singularity meet here as a visual metaphor. The gravity well is illustrative, the tesseract is a projection of a four-dimensional cube, and the idea of a universe organizing into a mind is speculation.
+
+[Assembly source](src/ascension.s) · [4,000-byte disk](docs/disks/ascension.bin) · [Emulator](docs/cpu.mjs)
+
+## Play locally
+
+With Python 3, run `make serve` and open <http://localhost:3000/>. The disk is checked in. No package installation, Apple ROM, or external service is needed to play. Run `make offline` with Node.js to produce a self-contained `build/4kb-demos.html` for offline playback.
+
+| Action | Control |
+| --- | --- |
+| Insert | Drag to the drive, tap the disk or press Space on the desk |
+| Pause, resume or replay | Space or the playback button |
+| Seek | Timeline, or arrow keys with the timeline focused |
+| Enlarge the film | Z or click the CRT during playback |
+| Mute or unmute | M |
+| Browser fullscreen | F where supported |
+| Eject and return to the desk | E |
+
+## What fits in 4 KB
+
+The entire raw big-endian machine-code file is **4,000 bytes**. It includes the scene logic, geometry, sine table, captions and music data. The limit is 4,096 bytes per demo. The browser supplies an interpreter, drawing primitives, font, oscillators and the surrounding desk. These host components are outside the size limit.
+
+The desk depicts a 1984 Macintosh. Its 512 × 342 display has a simulated CRT treatment and grayscale shading. The emulator implements the 68000 instructions used here and a custom graphics and sound monitor. It does not emulate Macintosh ROM services, System Software, physical drive timing or the original one-bit display. The disk is a program for this monitor, not a bootable Macintosh floppy. The desk backdrop was created with generative image tools. The floppy, screen, program and interactions are rendered separately.
+
+## Build and verify
+
+Install GNU Make and GNU Binutils for m68k (Debian/Ubuntu package `binutils-m68k-linux-gnu`). Node.js 22 or later runs the tests and offline packer.
+
+```sh
+make -B
+make test
+make offline
+```
+
+Use `make CROSS=m68k-elf-` with an alternative GNU cross toolchain. The Makefile assembles for the original 68000, links at address zero and rejects oversized output before replacing a disk. To confirm reproducibility, run `git diff --exit-code -- docs/disks` after rebuilding.
+
+Optional checks from the repository root:
+
+- Install `machine68k==0.5.3` in a Python virtual environment and run `python3 tests/reference.py`. This runs the program on Musashi, comparing a digest of every frame’s monitor calls against the JavaScript CPU.
+- With Playwright and Chromium installed, start `make serve` in another terminal. Run `node tests/browser.cjs` after `make offline`. Set `CHROMIUM` to a system Chromium path if needed. Set `BASE_URL` to check a published copy instead of localhost.
+
+## Add a disk
+
+1. Create `src/<id>.s` with a global `start` at the first byte. Follow the [monitor reference](MONITOR.md). Each frame must be independently renderable so seeking works.
+2. Add the disk to [the catalog](docs/catalog.mjs). Give it a stable ID, short label, tick count, rate and description. The first entry is the default. Each disk gets a URL ending in `?disk=<id>`. The info window links to other disks automatically.
+3. Run `make -B test offline`, check the film on the desk, then commit the source, catalog and generated `docs/disks/<id>.bin`.
+
+## GitHub Pages
+
+The static site is the complete `docs/` directory. On GitHub choose **Settings → Pages → Deploy from a branch → main → /docs**. All asset links are relative and work under a project path. Once Pages is enabled, publish updates by pushing `main`. The site requires no server-side code.
+
+For a first publication from a checkout or unpacked source ZIP, use `bash tools/publish.sh` with Git and an authenticated GitHub CLI. This publishes to the signed-in account’s public `4kb-demos` repository, creating it if needed. It uses a normal push and enables branch-based Pages if the site is disabled. The account needs permission to create repositories and manage Pages.

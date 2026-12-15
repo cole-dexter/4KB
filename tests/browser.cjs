@@ -1,0 +1,115 @@
+const assert = require('node:assert/strict')
+const { chromium } = require('playwright')
+const { readFileSync } = require('node:fs')
+
+async function run(browser) {
+  const url = process.env.BASE_URL || 'http://127.0.0.1:3000/'
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const errors = []
+  const watch = (p) => {
+    p.setDefaultTimeout(6500)
+    p.on('pageerror', (e) => errors.push(String(e)))
+    p.on('response', (r) => {
+      if (!r.ok() && r.status() !== 304) errors.push(r.url())
+    })
+  }
+  watch(page)
+  await page.goto(url)
+  const label = (id) => page.locator(id).getAttribute('aria-label')
+  const visible = (id) => page.locator(id).isVisible()
+  const seek = (tick) =>
+    page.locator('#seek').evaluate((el, t) => {
+      el.value = t
+      el.dispatchEvent(new Event('input'))
+    }, tick)
+  assert.equal(await label('#crt'), 'Insert disk')
+  await page.click('#info')
+  assert.match(await page.innerText('#details'), /4000 bytes/)
+  await page.keyboard.press('Escape')
+  await page.click('#audio')
+  assert.equal(await label('#audio'), 'Enable sound')
+  await page.keyboard.press('m')
+  assert.equal(await label('#audio'), 'Mute sound')
+  await page.dragAndDrop('#disk', '#logo', { force: true })
+  assert.equal(await visible('#disk'), true)
+  await page.waitForTimeout(320)
+  await page.dragAndDrop('#disk', '#slot')
+  await page.waitForSelector('#transport:visible')
+  await page.waitForFunction(() => Number(document.querySelector('#seek').value) > 5)
+  assert.equal(await label('#crt'), 'ASCENSION')
+  assert.equal(await visible('#disk'), false)
+  await page.keyboard.press('Space')
+  assert.equal(await label('#pause'), 'Play')
+  const captions = new Set()
+  for (let i = 0; i < 10; i++) {
+    await seek(i * 256 + 180)
+    captions.add(await label('#crt'))
+  }
+  assert.equal(captions.size, 10)
+  assert.equal(await label('#crt'), 'WHO WAS LISTENING?')
+  await page.click('#zoom')
+  assert.equal(await label('#zoom'), 'Return to desk')
+  await page.click('#crt')
+  assert.equal(await label('#zoom'), 'Enlarge screen')
+  await seek(2557)
+  await page.click('#pause')
+  await page.waitForSelector('[aria-label="Replay"]')
+  await page.click('#pause')
+  assert.equal(await label('#crt'), 'ASCENSION')
+  await page.click('#info')
+  assert.equal(await label('#pause'), 'Play')
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('[aria-label="Pause"]')
+  await page.keyboard.press('e')
+  assert.equal(await visible('#disk'), true)
+  assert.equal(await visible('#transport'), false)
+  await page.focus('#disk')
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('#transport:visible')
+  await page.click('#eject')
+  assert.equal(await label('#crt'), 'Insert disk')
+
+  const phone = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce',
+  })
+  watch(phone)
+  await phone.context().setOffline(true)
+  await phone.setContent(readFileSync('build/4kb-demos.html', 'utf8'))
+  await phone.tap('#disk')
+  await phone.waitForSelector('#transport:visible')
+  await phone.tap('#zoom')
+  assert.ok((await phone.locator('#glass').boundingBox()).width > 370)
+  await phone.tap('#eject')
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [768, 1024],
+    [1024, 768],
+    [1366, 768],
+    [1600, 900],
+    [1920, 800],
+    [844, 390],
+  ]) {
+    await phone.setViewportSize({ width, height })
+    for (const selector of ['#disk', '#hint', '#slot', '#glass', 'nav']) {
+      const b = await phone.locator(selector).boundingBox()
+      assert.ok(
+        b.x >= 0 && b.y >= 0 && b.x + b.width <= width && b.y + b.height <= height,
+        selector + ' clipped at ' + width,
+      )
+    }
+  }
+  assert.deepEqual(errors, [])
+  console.log('Desktop playback, keyboard, drag, offline touch and viewport tests passed.')
+}
+;(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM })
+  try {
+    await run(browser)
+  } finally {
+    await browser.close()
+  }
+})()

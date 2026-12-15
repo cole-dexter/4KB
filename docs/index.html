@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#151326" />
+    <title>4KB Demos — Ascension</title>
+    <meta
+      name="description"
+      content="Slip a 4 KB assembly demo into a virtual 1984 Macintosh. A miniature audiovisual journey from the forest to the singularity."
+    />
+    <link rel="icon" href="assets/disk.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preload" href="assets/studio.png" as="image" />
+    <script type="module" src="desk.mjs"></script>
+  </head>
+  <body>
+    <main aria-label="Macintosh desk" id="desk">
+      <div id="scene">
+        <div id="glass">
+          <canvas id="crt" width="512" height="342" aria-label="Insert disk"></canvas>
+          <div id="scan"></div>
+        </div>
+        <button id="slot" aria-label="Insert disk"></button>
+      </div>
+      <div id="dock">
+        <div id="hint" aria-hidden="true">
+          <canvas id="instruction"></canvas>
+          <svg viewBox="0 0 24 18" fill="currentColor">
+            <path d="M9 0H15V9H18V6H21V3H24V9H21V12H18V15H15V18H9V15H6V12H3V9H0V3H3V6H6V9H9Z" />
+          </svg>
+        </div>
+        <button id="disk" aria-label="Insert Ascension disk" draggable="false">
+          <canvas id="name"></canvas><canvas id="issue"></canvas>
+        </button>
+      </div>
+    </main>
+    <header>
+      <h1 aria-label="4KB Demos"><i></i><canvas id="logo"></canvas></h1>
+      <nav aria-label="Controls">
+        <button id="audio" aria-label="Mute sound" title="Mute sound (M)">
+          <svg viewBox="0 0 24 24">
+            <path d="M2 9H6L11 4V20L6 15H2Z" fill="currentColor" stroke="none" />
+            <path id="waves" d="M14 8Q18 12 14 16M17 5Q24 12 17 19" />
+            <path id="muted" d="M15 9L21 15M21 9L15 15" />
+          </svg>
+        </button>
+        <button id="info" aria-label="About this demo" title="About this demo">
+          <svg viewBox="0 0 24 24"><path d="M10 11H12V18M9 18H15M12 6V7" stroke-width="3" /></svg>
+        </button>
+        <button id="full" aria-label="Fullscreen" title="Fullscreen (F)">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M4 15V20H9M15 20H20V15" /></svg>
+        </button>
+      </nav>
+    </header>
+    <div id="transport" hidden>
+      <button id="pause" title="Play or pause (Space)" aria-label="Pause">
+        <svg viewBox="0 0 24 24">
+          <path id="pauseIcon" d="M8 5V19M16 5V19" stroke-width="4" />
+          <path id="playIcon" fill="currentColor" d="M7 5L18 12L7 19Z" />
+        </svg>
+      </button>
+      <input type="range" min="0" max="2559" value="0" aria-label="Demo time" id="seek" />
+      <output id="time">0:00</output>
+      <button id="zoom" aria-label="Enlarge screen" title="Enlarge screen (Z)">
+        <svg viewBox="0 0 24 24">
+          <circle cx="10" cy="10" r="6" />
+          <path d="M15 15L21 21M7 10H13M10 7V13" />
+        </svg>
+      </button>
+      <button id="eject" title="Eject disk (E)" aria-label="Eject disk">
+        <svg viewBox="0 0 24 24">
+          <path fill="currentColor" d="M5 14L12 6L19 14Z" />
+          <path d="M5 18H19" />
+        </svg>
+      </button>
+    </div>
+    <dialog aria-labelledby="title">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <small><span id="number"></span> &nbsp; / &nbsp; 4KB DEMOS</small>
+      <h2 id="title">Ascension</h2>
+      <p id="description"></p>
+      <p id="details"></p>
+      <p>
+        Drag the floppy to the drive or tap it to begin. Press Space to pause, Z to enlarge the screen,
+        M for sound, F for fullscreen and E to eject.
+      </p>
+      <a id="download" download>Download disk ↓</a>
+      <div id="others"></div>
+    </dialog>
+    <noscript>Turn on JavaScript to use the 68000 emulator.</noscript>
+    <div role="status" id="status"></div>
+  </body>
+</html>
