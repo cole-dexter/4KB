@@ -1,3 +1,4 @@
+import { createRoom } from './room.mjs'
 import { catalog } from './catalog.mjs'
 import { M68k } from './cpu.mjs'
 import { Monitor, label } from './pixels.mjs'
@@ -59,11 +60,22 @@ function idle(blink = false) {
   keyLabel(crt, 'Insert disk')
 }
 idle()
+const room = createRoom({
+  desk,
+  sound,
+  shortMotion,
+  insert,
+  toggle,
+  monitor,
+  idle,
+  loaded: () => loaded,
+  playing: () => playing,
+})
 setInterval(() => {
-  if (loaded || shortMotion.matches) return
+  if (loaded || room.starMode() || shortMotion.matches) return
   idle(true)
   setTimeout(() => {
-    if (!loaded) idle()
+    if (!loaded && !room.starMode()) idle()
   }, 145)
 }, 3400)
 async function readDisk() {
@@ -165,6 +177,7 @@ async function insert() {
   disk.disabled = slot.disabled = true
   $('status').textContent = ''
   try {
+    await room.reset()
     await ready
     if (!cpu) await readDisk()
     const target = midpoint(slot),
@@ -286,7 +299,7 @@ info.onclick = (e) => {
     info.close()
 }
 document.onkeydown = (e) => {
-  if (info.open || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+  if (document.querySelector('dialog[open]') || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
   if (e.code === 'Space') {
     if (e.target.matches('button:focus-visible') && e.target !== $('pause')) return
     e.preventDefault()
@@ -300,4 +313,5 @@ document.onkeydown = (e) => {
 }
 document.onvisibilitychange = () => {
   if (document.hidden && playing) pause()
+  room.visibility()
 }

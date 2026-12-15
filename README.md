@@ -10,6 +10,14 @@ The opening echoes Thoreau’s *Walden* and Emerson’s *Nature*. The technologi
 
 [Assembly source](src/ascension.s) · [4,000-byte disk](docs/disks/ascension.bin) · [Emulator](docs/cpu.mjs)
 
+## Explore the studio
+
+Click the lamp to dim the room or the window to cycle through sunset, rain and moonlight. Tap the Saturn print to watch the moons orbit on the idle screen. Click the screen or press Escape to return. On narrow displays, use the side arrows to look around.
+
+Play notes by dragging over the illustrated keyboard or pressing A S D G H J K L ; while the Mac is idle. During the film, the keys light up with the melody. The mouse starts the disk or toggles playback. Try the mug, the plant and the rainbow badge too.
+
+The books by the coffee contain excerpts from Thoreau and Emerson. The shelf holds notes on the imagery. Reading pauses the film. The speaker button mutes both room sounds and music. The room follows your system’s reduced motion preference.
+
 ## Play locally
 
 With Python 3, run `make serve` and open <http://localhost:3000/>. The disk is checked in. No package installation, Apple ROM, or external service is needed to play. Run `make offline` with Node.js to produce a self-contained `build/4kb-demos.html` for offline playback.

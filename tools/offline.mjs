@@ -13,7 +13,7 @@ const js =
   'const catalog = ' +
   JSON.stringify(disks) +
   '\n' +
-  ['pixels', 'cpu', 'audio', 'desk']
+  ['pixels', 'cpu', 'audio', 'room', 'desk']
     .map((name) =>
       read(name + '.mjs')
         .replace(/^import .*$/gm, '')
