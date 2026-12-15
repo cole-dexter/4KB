@@ -15,7 +15,9 @@ const transport = $('transport'),
 const dialogOpen = () => document.querySelector('dialog[open]')
 const computer = $('computer')
 const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent
-const automatic = /Mac|iPhone|iPad|iPod|iOS/i.test(platform) ? 'mac' : 'c64'
+// Some WebKit hosts report their own desktop platform even in a mobile view.
+const appleMobile = /\b(iPhone|iPad|iPod)\b/i.test(navigator.userAgent)
+const automatic = appleMobile || /Mac|iPhone|iPad|iPod|iOS/i.test(platform) ? 'mac' : 'c64'
 const machineNames = { mac: 'Macintosh', c64: 'Commodore 64' }
 computer.options[0].textContent = 'Automatic (' + machineNames[automatic] + ')'
 try {

@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { chromium, webkit } = require('playwright')
+const { chromium, webkit, devices } = require('playwright')
 const engine = process.env.ENGINE === 'webkit' ? webkit : chromium
 const site = process.env.BASE_URL || 'http://127.0.0.1:3000/'
 
@@ -35,6 +35,19 @@ async function run(browser) {
       await page.selectOption('#computer', 'c64')
       assert.equal(await page.evaluate(() => localStorage.getItem('4kb.computer')), 'c64')
     }
+    await page.close()
+  }
+
+  // Exercise real mobile user-agent strings as well as platform-only selection.
+  for (const model of ['iPhone 13', 'iPad (gen 7)']) {
+    const page = await browser.newPage({ ...devices[model], reducedMotion: 'reduce' })
+    await page.goto(site + '?disk=rings')
+    assert.equal(await page.getAttribute('html', 'data-machine'), 'mac', model)
+    await page.selectOption('#computer', 'c64')
+    await page.reload()
+    assert.equal(await page.getAttribute('html', 'data-machine'), 'c64')
+    await page.selectOption('#computer', 'auto')
+    assert.equal(await page.getAttribute('html', 'data-machine'), 'mac')
     await page.close()
   }
 }
