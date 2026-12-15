@@ -24,6 +24,7 @@ async function run(browser) {
     }, tick)
   assert.equal(await label('#crt'), 'Insert disk')
   await page.click('#info')
+  await page.waitForFunction(() => document.querySelector("#details").textContent.length > 0)
   assert.match(await page.innerText('#details'), /4000 bytes/)
   await page.keyboard.press('Escape')
   await page.click('#audio')
