@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export GH_HOST=github.com
 owner=$(gh api user --jq .login)
-repo="$owner/4kb-demos"
+repo="$owner/4KB"
 remote="https://github.com/$repo.git"
 
 if [ ! -d .git ]; then
