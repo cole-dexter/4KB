@@ -6,7 +6,7 @@ import { readScore } from '../docs/cpu.mjs'
 import { catalog } from '../docs/catalog.mjs'
 
 test('Web Audio gets every note even when pictures are 600 ms apart', () => {
-  for (const disk of catalog.filter((film) => film.machine !== 'c64')) {
+  for (const disk of catalog.filter((film) => !film.machine)) {
     const score = readScore(readFileSync('docs/disks/' + disk.id + '.bin'), disk.ticks)
     const sound = new Sound()
     sound.ctx = { currentTime: 0 }

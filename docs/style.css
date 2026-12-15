@@ -11,7 +11,7 @@
   --available: calc(100vw - 2 * var(--edge));
   --stage: min(var(--available), 208dvh);
   --side: calc(var(--stage) * 0.5 - var(--s) * 0.164);
-  --disk-size: clamp(49px, calc(var(--side) * 0.184), 15dvh);
+  --disk-size: clamp(49px, calc(var(--side) * 0.166), 15dvh);
   --button: clamp(44px, 3.25vmin + 10px, 80px);
   --gap: clamp(8px, 2vmin, 46px);
   --top-bar: calc(var(--top) + var(--gap) + var(--button));
@@ -444,11 +444,18 @@ h2 {
     background: linear-gradient(#19162c, #282039);
   }
   #dock {
-    --disk-size: min(21vw, var(--tray) * 0.62);
+    --disk-size: max(46px, min(var(--available) * 0.17, var(--tray) * 0.62));
     top: calc(100% - var(--bottom) - var(--tray) * 0.406);
     left: 50%;
     right: auto;
     transform: translate(-50%, -50%);
+  }
+  /* On returning from the enlarged film, leave all other disks playable. */
+  body:has(#transport:not([hidden])) #dock {
+    top: min(
+      100% - var(--bottom) - var(--tray) * 0.406,
+      100% - var(--bottom-bar) - var(--disk-size) * 0.66
+    );
   }
   #hint {
     bottom: 115%;
@@ -840,25 +847,27 @@ html[data-machine='mac'] body::before {
   }
 }
 
-/* A second row keeps four disks clear of the drive on small landscapes. */
+/* Two rows leave the drive on the left and the mouse below the disks. */
 @media (min-aspect-ratio: 6/5) and (max-width: 935px) {
   #dock {
-    --disk-size: clamp(48px, min(calc(var(--side) * 0.22), 13dvh), 91px);
-    top: min(81%, calc(97% - var(--disk-size) * 1.1));
+    --disk-size: clamp(46px, min(calc(var(--side) * 0.265), 12.5dvh), 91px);
+    --rack-gap: calc(var(--disk-size) * 0.12);
+    top: calc(78% - var(--disk-size) * 1.1);
   }
   #disks {
     grid-template-rows: repeat(2, var(--disk-size));
-    grid-template-columns: repeat(2, var(--disk-size));
+    grid-template-columns: repeat(3, var(--disk-size));
     grid-auto-flow: row;
+    gap: var(--rack-gap);
+  }
+  .pocket:first-child {
+    grid-column: 2;
+  }
+  .pocket:nth-child(-n + 2) {
+    left: calc((var(--disk-size) + var(--rack-gap)) * -0.5);
   }
   #hint {
     bottom: 107%;
-  }
-}
-/* On the shortest desks a two-tier wooden rack sits behind the mouse. */
-@media (min-aspect-ratio: 6/5) and (max-width: 567px) {
-  #dock {
-    top: calc(78% - var(--disk-size) * 1.08);
   }
   #disks::before {
     content: '';
@@ -868,6 +877,28 @@ html[data-machine='mac'] body::before {
     background: linear-gradient(#451e29, #25152a 46%, #dd8549 47%, #913424 50%, #301926 51%, #642530);
     box-shadow: inset 2px 2px #9a4d36, 2px 3px 0 #190f20b0;
   }
+}
+@media (min-aspect-ratio: 6/5) and (max-width: 935px) and (max-height: 365px) {
+  #dock {
+    --disk-size: 44px;
+    --rack-gap: 3px;
+    top: calc(79% - 49px);
+    right: 7px;
+  }
+  #disks .floppy {
+    transform: none;
+  }
+}
+#axiom {
+  background-image: url(assets/axiom.svg);
+  transform: rotate(-5deg) scaleY(0.94);
+}
+#axiom .name {
+  width: 53%;
+  top: 45%;
+}
+#axiom:is(:hover, :focus-visible) {
+  transform: translateY(-5%) rotate(-1deg);
 }
 #rings {
   background-image: url(assets/rings.svg);
@@ -891,12 +922,31 @@ html[data-machine='mac'] body::before {
 #between:is(:hover, :focus-visible) {
   transform: translateY(-5%) rotate(3deg);
 }
+#wallpaper button {
+  position: static;
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  aspect-ratio: auto;
+  text-align: left;
+  text-decoration: underline;
+  color: #ffc17c;
+  font: inherit;
+}
+#wallpaper button:disabled {
+  cursor: progress;
+  color: #b9dacd;
+  text-decoration: none;
+}
+#wallpaper a,
+#playerDownload,
 #imageDownload,
 #songDownload,
 #others a {
   display: block;
   margin-top: 12px;
 }
+#playerDownload[hidden],
 #imageDownload[hidden],
 #songDownload[hidden] {
   display: none;
@@ -1067,6 +1117,27 @@ html[data-machine='c64'] body::before {
 [data-machine='c64'] #disks #rings .name {
   width: 40%;
   top: 8%;
+}
+
+[data-machine='c64'] #disks #axiom {
+  background-color: #ade05b;
+  box-shadow:
+    inset 0 0 0 2px #192239,
+    inset 3px 3px #efff99;
+}
+[data-machine='c64'] #disks #axiom .name {
+  width: 40%;
+  top: 8%;
+}
+[data-machine='c64'] #disks #axiom::before {
+  content: '';
+  position: absolute;
+  width: 14%;
+  height: 14%;
+  top: 10%;
+  right: 11%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #151730 46%, #ffda6b 48% 54%, #ff7143 57%);
 }
 
 /* A letter slips out of the foliage and catches on the Saturn print. */

@@ -27,7 +27,7 @@ async function check(browser) {
   })
   await page.goto(site + '?disk=rings')
   await page.waitForSelector('#rings.selected')
-  assert.equal(await page.locator('.floppy').count(), 4)
+  assert.equal(await page.locator('.floppy').count(), 5)
   await page.click('#info')
   await page.waitForFunction(() => document.querySelector('#details').textContent.includes('4000'))
   assert.match(await page.innerText('#title'), /Ascension II.*Rings/)

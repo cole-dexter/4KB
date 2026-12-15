@@ -1,7 +1,7 @@
 CROSS ?= m68k-linux-gnu-
 DISKS := $(patsubst src/%.s,docs/disks/%.bin,$(wildcard src/*.s))
 .PHONY: all test serve
-all: $(DISKS) docs/disks/between.d64 docs/disks/between.sid
+all: $(DISKS) docs/disks/between.d64 docs/disks/between.sid docs/disks/axiom.html
 
 docs/disks/%.bin: src/%.s
 	@mkdir -p build docs/disks
@@ -10,6 +10,16 @@ docs/disks/%.bin: src/%.s
 	@wc -c build/$*.bin
 	@test $$(wc -c < build/$*.bin) -le 4096 || (echo 'Exceeds 4 KiB' && exit 1)
 	install -m 644 build/$*.bin $@
+
+WAT2WASM ?= wat2wasm
+docs/disks/axiom.wasm: src/axiom.wat
+	@mkdir -p build docs/disks
+	$(WAT2WASM) $< -o build/axiom.wasm
+	@test $$(wc -c < build/axiom.wasm) -le 4000 || (echo 'Exceeds 4,000 bytes' && exit 1)
+	install -m 644 build/axiom.wasm $@
+
+docs/disks/axiom.html: docs/disks/axiom.wasm tools/axiom.py
+	python3 tools/axiom.py
 
 test: all
 	node --test tests/*.test.mjs

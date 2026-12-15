@@ -7,6 +7,7 @@ const url = (type, path) =>
   'data:' + type + ';base64,' + readFileSync('docs/' + path).toString('base64')
 const disks = catalog.map((d) => ({
   ...d,
+  player: d.machine === 'wasm' ? url('text/html', 'disks/' + d.id + '.html') : undefined,
   song: d.machine === 'c64' ? url('audio/prs.sid', 'disks/' + d.id + '.sid') : undefined,
   image:
     d.machine === 'c64' ? url('application/octet-stream', 'disks/' + d.id + '.d64') : undefined,
@@ -16,7 +17,7 @@ const js =
   'const catalog = ' +
   JSON.stringify(disks) +
   '\n' +
-  ['pixels', 'cpu', 'pal', 'audio', 'letter', 'room', 'desk']
+  ['pixels', 'cpu', 'pal', 'axiom', 'audio', 'letter', 'room', 'desk']
     .map((name) =>
       read(name + '.mjs')
         .replace(/^import .*$/gm, '')
@@ -33,6 +34,7 @@ const html = read('index.html')
     '<script type="module" src="desk.mjs"></script>',
     () => '<script type="module">' + js + '</script>',
   )
+  .replace("'axiom-worker.js'", "'" + url('text/javascript', 'axiom-worker.js') + "'")
   .replaceAll("'pal.wasm'", "'" + url('application/wasm', 'pal.wasm') + "'")
   .replace(/assets\/[\w-]+\.svg/g, (path) => url('image/svg+xml', path))
   .replaceAll('assets/c64.png', url('image/png', 'assets/c64.png'))

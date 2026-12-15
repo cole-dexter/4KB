@@ -37,4 +37,14 @@ export const catalog = [
     description:
       'Who was listening? Four notes lead us back to Walden Pond. A fable about time, a machine and a singing acorn. Listen for the moment the music turns around.',
   },
+  {
+    id: 'axiom',
+    title: 'AXIOM',
+    machine: 'wasm',
+    extension: 'wasm',
+    fps: 30,
+    ticks: 2880,
+    description:
+      'An eclipse hangs over a black ocean. One crystal unfolds into a city. Fly through its walls on a wave of stereo synths. Every shape, reflection and sound comes from 4,000 bytes of WebAssembly.',
+  },
 ]

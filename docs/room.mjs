@@ -307,6 +307,11 @@ export function createRoom({
       'Reading the rings',
       'An oak writes a year at a time. Read the first letter of each line, starting with the question at the pond. Check your answer halfway through the film. There’s one more letter in the leaves above these books.',
     ],
+    [
+      'Studio notes · 10',
+      'A city in a crystal',
+      'At 0:42 in AXIOM, pause inside the tunnel. Trace one bright corner with your eye. See it again, smaller, around the bend? The whole city comes from folding space three times. The same wave that moves the water plays the bells.',
+    ],
   ]
   function read(n) {
     page = (n + pages.length) % pages.length

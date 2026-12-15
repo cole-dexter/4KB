@@ -1,12 +1,42 @@
 # 4KB Demos
 
-[Play Ascension II · Rings](https://cole-dexter.github.io/4KB/?disk=rings) · [Play Between](https://cole-dexter.github.io/4KB/?disk=between) · [Play Abyss](https://cole-dexter.github.io/4KB/?disk=abyss) · [Play Ascension](https://cole-dexter.github.io/4KB/?disk=ascension)
+[Play AXIOM](https://cole-dexter.github.io/4KB/?disk=axiom) · [Play Ascension II · Rings](https://cole-dexter.github.io/4KB/?disk=rings) · [Play Between](https://cole-dexter.github.io/4KB/?disk=between) · [Play Abyss](https://cole-dexter.github.io/4KB/?disk=abyss) · [Play Ascension](https://cole-dexter.github.io/4KB/?disk=ascension)
 
 Use the **Mac / C64** menu at the top to switch computers. Automatic selects Macintosh on macOS, iOS and iPadOS, and Commodore 64 elsewhere. An explicit choice persists in this browser when storage is available. Select Automatic to clear it. Switching desks keeps your place in the film.
 
 The C64 desk pairs a breadbin keyboard with a 1702 monitor, a 1541 drive and 5¼-inch floppy jackets. Click the Commodore badge for a chime.
 
 Drag a floppy into the drive, or click or tap it. The slot and Space start the selected disk. To change films, eject with E or insert another disk while the desk is visible.
+
+**Disk 05 · AXIOM** is a 96-second flight through a crystal. A cloud of sparks condenses above a black ocean. As the first beat lands, the camera dips between towers and follows a seam of light into the crystal itself.
+
+[WebAssembly source](src/axiom.wat) · [4,000-byte disk](docs/disks/axiom.wasm) · [Play the 4,000-byte HTML edition](https://cole-dexter.github.io/4KB/disks/axiom.html) · [Green floppy](docs/assets/axiom.svg)
+
+On either desk, insert the lime-green floppy. Pause at **0:42** for the inside of the tunnel or **1:28** for the eclipse. Open **ⓘ**, render a 4K wallpaper and download the PNG. The disk traces a wider 3840 × 2160 view of that moment. Before playback, the wallpaper opens on the eclipse.
+
+The standalone HTML file contains the same program, compressed with Zopfli, plus a player. Download it from **ⓘ** or save the [HTML file](docs/disks/axiom.html) locally. Open it in a modern browser and press **START** to loop the film with sound. Both the raw disk and the whole standalone page are exactly **4,000 bytes** each.
+
+<details>
+<summary>How AXIOM spends its 4,000 bytes</summary>
+
+| Part | Bytes |
+| --- | ---: |
+| Ray marcher, camera, lighting, water and color | 2,228 |
+| Wave function shared by the picture and synthesizer | 65 |
+| Sequencer, instruments and stereo delays | 817 |
+| Twelve pairs of keyframes and their scales | 400 |
+| Chord voicings, arrangement, arpeggio and two melodies | 234 |
+| Seven rows of lettering | 28 |
+| WebAssembly headers, types, exports and other framing | 228 |
+| **Total** | **4,000** |
+
+The program uses WebAssembly SIMD to trace four rays at once. It folds each point into a wedge, rotates it, doubles it and moves it. Three passes turn a box into a field of interlocking surfaces. Folding the vertical coordinate around a moving waterline produces the reflection. A ray stops independently when it reaches a surface, goes beyond the far plane or takes 56 steps.
+
+The same wave approximation that ripples the water drives a detuned FM synthesizer. It writes 3,145,728 samples per channel at 32,768 Hz. At 120 BPM, a sixteenth note lasts exactly 4,096 samples. Each camera move takes four bars. The last eight seconds let the final chord decay.
+
+The module has zero imports. It exports memory `m`, audio routine `a()` and frame routine `v(seconds, width, height)`. See the [source header](src/axiom.wat) for the memory layout. The 32 MiB working space holds generated pixels and sound. The desk runs the program in a worker, follows the audio clock and varies the live resolution with rendering speed. Pausing requests a sharper still. The wallpaper renderer uses a separate instance so it can reuse the audio space for pixels.
+
+</details>
 
 **Disk 04 · Ascension II · Rings** begins with the question that closed *Ascension*. Every night at Walden Pond, someone hears the same four notes. A machine listens to an acorn and finds a hundred summers inside. The film imagines a secret about how life remembers.
 
@@ -65,7 +95,7 @@ The layout follows the available browser height as mobile toolbars move. On comp
 
 ## Play locally
 
-With Python 3, run `make serve` and open <http://localhost:3000/>. All four programs and both emulators are checked in. A modern browser with WebAssembly can play them without ROMs or external services. Run `make offline` with Node.js to produce a self-contained `build/4kb-demos.html` for offline playback.
+With Python 3, run `make serve` and open <http://localhost:3000/>. All five programs and both retro emulators are checked in. A current browser with WebAssembly SIMD can play them without ROMs or external services. Run `node tools/offline.mjs` to pack the checked-in assets into a self-contained `build/4kb-demos.html` for offline playback.
 
 | Action | Control |
 | --- | --- |
@@ -79,8 +109,9 @@ With Python 3, run `make serve` and open <http://localhost:3000/>. All four prog
 
 ## What fits in 4 KB
 
-Each program is **4,000 bytes**. The upper limit is 4,096 bytes per demo. The browser, emulators, floppy art and room are outside that budget. Both desks accept all disks. The disk determines which emulator runs.
+Each program is **4,000 bytes**. The upper limit is 4,096 bytes per demo. The browser, emulators, floppy art and room are outside that budget. Both desks accept all disks. Each disk selects its own runtime.
 
+- **AXIOM** targets the browser’s WebAssembly runtime. Both desks host it. The screen and stereo samples come directly from the disk. The SIMD instructions require a modern browser. The program cannot boot a physical Macintosh or C64. The standalone HTML edition also uses DecompressionStream.
 - **Between** includes its load address, BASIC launcher, machine code, geometry, custom font, captions, music driver and score. The [PAL core](emulator/README.md) runs the actual 6510 instructions. Video and audio come from VIC-II and SID emulation. A first seek into an unseen part of the film runs the intervening frames at high speed. The player saves checkpoints to make subsequent seeks faster.
 - **Ascension**, **Abyss** and **Rings** are big-endian 68000 binaries. The [monitor](MONITOR.md) provides drawing primitives, a font and oscillators for the 512 × 342 display. These programs target our monitor and cannot boot a physical Macintosh.
 
@@ -88,31 +119,35 @@ The studio backdrops were created with generative image tools. The San Francisco
 
 ## Build and verify
 
-Install GNU Make, 64tass and GNU Binutils for m68k (Debian packages `make`, `64tass`, `binutils-m68k-linux-gnu`). Node.js 22 or later runs the tests and offline packer.
+Install GNU Make, 64tass, GNU Binutils for m68k and WABT (Debian packages `make`, `64tass`, `binutils-m68k-linux-gnu`, `wabt`). Node.js 22 or later runs the tests and desk packer. Python 3 and Zopfli pack the standalone edition of AXIOM.
 
 ```sh
+python3 -m venv build/venv
+. build/venv/bin/activate
+python3 -m pip install zopfli==0.2.3.post1
 make -B
 make test
 make offline
 ```
 
-Use `make CROSS=m68k-elf-` with an alternative GNU cross toolchain. The Makefile uses 64tass for the C64 and assembles the 68000 programs at address zero. Both paths reject oversized binaries. To confirm reproducibility, run `git diff --exit-code -- docs/disks` after rebuilding.
+Use `make CROSS=m68k-elf-` with an alternative GNU cross toolchain. The Makefile uses 64tass for the C64 and assembles the 68000 programs at address zero. AXIOM assembles with `wat2wasm` (tested with WABT 1.0.39). Set `WAT2WASM` to use a different executable. The build rejects oversized binaries. To confirm reproducibility, run `git diff --exit-code -- docs/disks` after rebuilding.
 
 The following checks are optional. Run them from the repository root.
 
 - Run `tests/vice.sh` with VICE (`c1541`, `x64sc`) installed to extract the PRG, compare it with a fresh build and run to the final frame in the independent emulator. See [emulator details](emulator/README.md).
 - Run `node tests/between.cjs` and `ENGINE=webkit node tests/between.cjs` for C64 audio, video, disk swaps, seeking, replay and offline touch checks using Playwright.
+- Run `node tests/axiom.cjs` and `ENGINE=webkit node tests/axiom.cjs` to compare the paused picture and stereo samples with the raw disk and check the two offline editions.
 - Run `node tests/rings.cjs` and `ENGINE=webkit node tests/rings.cjs` to check both desks, the hidden letter, its picture and four notes, links between the films, replay and offline touch playback.
 - Install `machine68k==0.5.3` in a Python virtual environment and run `python3 tests/reference.py rings`. Substitute `ascension` or `abyss` to check the other 68000 disks. This runs the program on Musashi, comparing a digest of every frame’s monitor calls against the JavaScript CPU.
 - With Playwright and Chromium installed, start `make serve` in another terminal. Run `node tests/browser.cjs` after `make offline`. Set `CHROMIUM` to a system Chromium path if needed. Set `BASE_URL` to check a published copy instead of localhost.
 - Run `node tests/computer.cjs` and `ENGINE=webkit node tests/computer.cjs` to check the OS defaults and saved selection.
-- Run `node tests/responsive.cjs` and `ENGINE=webkit node tests/responsive.cjs` with the corresponding Playwright browsers installed. These check touch interactions, window resizing, portrait, landscape, simulated cutout insets, control reachability and playback at 27 viewport sizes. Set `WEBKIT` or `CHROMIUM` for custom executables.
+- Run `node tests/responsive.cjs` and `ENGINE=webkit node tests/responsive.cjs` with the corresponding Playwright browsers installed. These check touch interactions, window resizing, portrait, landscape, simulated cutout insets, control reachability and playback at 30 viewport sizes. Set `WEBKIT` or `CHROMIUM` for custom executables.
 
 ## Add a 68000 disk
 
 1. Create `src/<id>.s` with a global `start` at the first byte. Follow the [monitor reference](MONITOR.md). Each frame must be independently renderable so seeking works.
 2. Add the disk to [the catalog](docs/catalog.mjs). Give it a stable ID, title, tick count, rate and description. Supply an optional `label` for long titles. The first entry is the default. Each disk gets a URL ending in `?disk=<id>`. The info window links to other disks automatically.
-3. The catalog generates a floppy button with a pixel label for each disk. For custom artwork, add an SVG in `docs/assets` and target the disk ID in `docs/style.css`. The offline packer embeds SVGs referenced there. The tray currently fits four disks. Check the spacing at phone and desktop widths when you expand the collection.
+3. The catalog generates a floppy button with a pixel label for each disk. For custom artwork, add an SVG in `docs/assets` and target the disk ID in `docs/style.css`. The offline packer embeds SVGs referenced there. The tray currently fits five disks. Check the spacing at phone and desktop widths when you expand the collection.
 4. Run `make -B test offline`, check the film on the desk, then commit the source, catalog and generated `docs/disks/<id>.bin`.
 
 ## GitHub Pages

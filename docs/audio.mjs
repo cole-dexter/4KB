@@ -77,6 +77,20 @@ export class Sound {
     this.tone(time, freq(3) * 2, 0.018, 0.55, 0.01)
     this.tone(time + 0.375, freq(3), 0.025, 1.15, 0.04)
   }
+  // A full stereo track can start directly at the selected sample.
+  playTrack(buffer, position) {
+    if (!this.ctx || !buffer || this.track) return
+    const source = this.ctx.createBufferSource()
+    const gain = this.ctx.createGain()
+    const start = this.ctx.currentTime + 0.02
+    source.buffer = buffer
+    source.connect(gain).connect(this.master)
+    gain.gain.setValueAtTime(0, start)
+    gain.gain.linearRampToValueAtTime(1, start + 0.005)
+    this.track = { source, gain }
+    this.scoreOrigin = start - position
+    source.start(start, position)
+  }
   // The C64 supplies actual SID samples. Schedule adjacent buffers against
   // the audio clock so display refresh jitter cannot introduce little gaps.
   sidSources = new Set()
@@ -98,6 +112,14 @@ export class Sound {
     this.sidTime += buffer.duration
   }
   stop() {
+    if (this.track) {
+      const { source, gain } = this.track
+      const now = this.ctx.currentTime
+      gain.gain.cancelScheduledValues(now)
+      gain.gain.setTargetAtTime(0, now, 0.003)
+      source.stop(now + 0.015)
+      this.track = undefined
+    }
     for (const source of this.sidSources) source.stop()
     this.sidSources.clear()
     this.sidTime = 0

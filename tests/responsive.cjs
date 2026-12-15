@@ -15,6 +15,9 @@ const sizes = [
   [375, 520],
   [320, 480],
   [480, 320],
+  [640, 520],
+  [935, 775],
+  [936, 780],
   [600, 600],
   [768, 1024],
   [820, 1180],
@@ -119,9 +122,13 @@ async function run(browser) {
   })
   await check('#glass,nav button,#transport button,#seek')
   await page.tap('#zoom')
-  await check('nav button,#glass,#transport button,#seek')
+  await check('nav button,#glass,#transport button,#seek,.floppy')
   await page.evaluate(() => document.documentElement.removeAttribute('style'))
-  await resize([568, 320])
+  // The rest of the library must remain tappable above the transport.
+  for (const size of [[320, 480], [390, 844], [768, 1024], [480, 320], [568, 320]]) {
+    await resize(size)
+    await check('.floppy,#transport button,#seek')
+  }
   await page.tap('#eject')
   await page.waitForSelector('#disk')
   await page.tap('#info')

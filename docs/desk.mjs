@@ -1,5 +1,6 @@
 import { createRoom } from './room.mjs'
 import { catalog } from './catalog.mjs'
+import { Axiom, offerWallpaper } from './axiom.mjs'
 import { PalC64 } from './pal.mjs'
 import { M68k, readScore } from './cpu.mjs'
 import { Monitor, label } from './pixels.mjs'
@@ -90,6 +91,9 @@ function selectFilm(item) {
   $('download').href = diskURL(film)
   $('download').download = diskFilename(film)
   $('download').textContent = film.machine === 'c64' ? 'C64 program (.prg) ↓' : 'Download disk ↓'
+  $('playerDownload').hidden = film.machine !== 'wasm'
+  $('playerDownload').href = film.player ?? 'disks/' + film.id + '.html'
+  $('playerDownload').download = film.id + '.html'
   $('songDownload').hidden = film.machine !== 'c64'
   $('songDownload').href = film.song ?? 'disks/' + film.id + '.sid'
   $('imageDownload').hidden = film.machine !== 'c64'
@@ -179,25 +183,35 @@ async function readDisk() {
   const bytes = await diskBytes(requested)
   if (film !== requested) return
   const native = requested.machine === 'c64'
-  const program = native
-    ? await PalC64.create(bytes, requested)
-    : new M68k(bytes, monitor.trap.bind(monitor))
+  const wasm = requested.machine === 'wasm'
+  let program, platform, format
+  if (wasm) {
+    program = new Axiom(bytes, requested)
+    platform = 'WebAssembly SIMD'
+    format = 'Stereo · ' + requested.fps + ' fps'
+  } else if (native) {
+    program = await PalC64.create(bytes, requested)
+    platform = 'MOS 6510 · PAL · SID'
+    format = '320 × 200'
+  } else {
+    program = new M68k(bytes, monitor.trap.bind(monitor))
+    platform = '68000 assembly'
+    format = '512 × 342'
+  }
   if (film !== requested) return
   cpu = program
-  score = native ? null : readScore(bytes, requested.ticks)
-  $('details').textContent =
-    (native ? 'MOS 6510 · PAL · SID' : '68000 assembly') +
-    ' · ' +
-    bytes.length +
-    ' bytes · ' +
-    timeString(duration) +
-    (native ? ' · 320 × 200' : ' · 512 × 342')
+  score = program instanceof M68k ? readScore(bytes, requested.ticks) : null
+  $('details').textContent = [platform, bytes.length + ' bytes', timeString(duration), format].join(
+    ' · ',
+  )
 }
 function showFrame() {
   const tick = Math.min(film.ticks - 1, Math.floor(position * film.fps + 1e-7))
   if (lastTick !== tick) {
     monitor.clear()
-    if (cpu instanceof PalC64) {
+    if (cpu instanceof Axiom) {
+      cpu.show(tick, playing, monitor)
+    } else if (cpu instanceof PalC64) {
       if (crt.width !== 320) {
         crt.width = 320
         crt.height = 200
@@ -234,13 +248,27 @@ function update() {
   showFrame()
   animation = requestAnimationFrame(update)
 }
-function pause() {
+function pause(still = true) {
   if (cpu instanceof PalC64) cpu.audioFrom = null
   playing = false
   cancelAnimationFrame(animation)
   sound.stop()
+  if (cpu instanceof Axiom && still) {
+    cpu.invalidate()
+    lastTick = -1
+    showFrame()
+  }
   transport.classList.add('paused')
   keyLabel($('pause'), 'Play')
+}
+function anchorClock() {
+  start = performance.now() - position * 1000
+  if (cpu instanceof Axiom) {
+    cpu.invalidate()
+    lastTick = -1
+    // Start at the requested offset, before update() samples the clock.
+    if (playing) sound.playTrack(cpu.track, position)
+  }
 }
 function play() {
   if (playing || !loaded || reading) return
@@ -254,7 +282,7 @@ function play() {
   if (cpu instanceof PalC64) lastTick = -1
   transport.classList.remove('paused')
   keyLabel($('pause'), 'Pause')
-  start = performance.now() - position * 1000
+  anchorClock()
   update()
 }
 function toggle() {
@@ -269,7 +297,8 @@ function zoom() {
 }
 function eject() {
   if (!loaded || reading) return
-  pause()
+  pause(false)
+  if (cpu instanceof Axiom) cpu.close()
   if (desk.classList.contains('zoom')) zoom()
   sound.click()
   loaded = false
@@ -334,6 +363,13 @@ async function insert(item = film) {
     paint()
     const delay = new Promise((done) => setTimeout(done, 620))
     if (cpu instanceof PalC64) cpu.warm()
+    if (cpu instanceof Axiom) {
+      await cpu.warm(ctx, sound.ctx, (error) => {
+        console.error(error)
+        eject()
+        $('status').textContent = 'Playback interrupted. Tap the disk to retry.'
+      })
+    }
     await delay
     reading = false
     transport.hidden = false
@@ -344,13 +380,17 @@ async function insert(item = film) {
     play()
   } catch (error) {
     console.error(error)
+    if (cpu instanceof Axiom) cpu.close()
     desk.classList.remove('busy')
     disk.disabled = slot.disabled = disk.hidden = false
     loaded = reading = false
     transport.hidden = true
     idle()
     disk.style.transform = ''
-    $('status').textContent = 'Disk read error. Tap disk to retry.'
+    $('status').textContent =
+      cpu instanceof Axiom && !globalThis.WebAssembly?.validate(cpu.disk)
+        ? 'AXIOM needs a browser with WebAssembly SIMD.'
+        : 'Disk read error. Tap disk to retry.'
   }
 }
 
@@ -413,7 +453,7 @@ seek.oninput = async () => {
     $('status').textContent = ''
     seeking = false
   }
-  start = performance.now() - position * 1000
+  anchorClock()
   showFrame()
   if (playing && cpu instanceof PalC64) animation = requestAnimationFrame(update)
 }
@@ -445,7 +485,14 @@ function openDialog(dialog) {
   dialog.showModal()
   dialog.scrollTop = 0
 }
-$('info').onclick = () => openDialog(info)
+$('info').onclick = () => {
+  openDialog(info)
+  if (film.machine === 'wasm') {
+    const item = film
+    const seconds = loaded && !reading && lastTick >= 0 ? lastTick / item.fps : 88.5
+    offerWallpaper(info, () => diskBytes(item), seconds, timeString(seconds))
+  }
+}
 for (const dialog of document.querySelectorAll('dialog')) {
   dialog.addEventListener('close', () => {
     if (!dialogOpen() && resumeAfterDialog) {
