@@ -11,6 +11,25 @@ const slot = $('slot'),
 const transport = $('transport'),
   seek = $('seek'),
   info = document.querySelector('dialog')
+const computer = $('computer')
+const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent
+const automatic = /Mac|iPhone|iPad|iPod|iOS/i.test(platform) ? 'mac' : 'c64'
+const machineNames = { mac: 'Macintosh', c64: 'Commodore 64' }
+computer.options[0].textContent = 'Automatic (' + machineNames[automatic] + ')'
+try {
+  const saved = localStorage.getItem('4kb.computer')
+  if (saved === 'mac' || saved === 'c64') computer.value = saved
+} catch {
+  // The offline file and private sessions may have no persistent storage.
+}
+function configureDesk() {
+  const id = computer.value === 'auto' ? automatic : computer.value
+  document.documentElement.dataset.machine = id
+  desk.setAttribute('aria-label', machineNames[id] + ' desk')
+  $('machine').title = 'Switch computer · ' + machineNames[id]
+  $('machine').firstElementChild.textContent = id === 'mac' ? 'Mac' : 'C64'
+}
+configureDesk()
 const ctx = crt.getContext('2d', { alpha: false })
 const img = ctx.createImageData(crt.width, crt.height)
 const monitor = new Monitor(),
@@ -94,7 +113,7 @@ label($('instruction'), matchMedia('(pointer:coarse)').matches ? 'TAP TO PLAY' :
 selectFilm(catalog.find((item) => item.id === query.get('disk')) ?? catalog[0])
 if (query.has('disk')) disk.classList.add('selected')
 function idle(blink = false) {
-  monitor.idle(blink)
+  monitor.idle(blink, undefined, document.documentElement.dataset.machine === 'c64')
   paint()
   keyLabel(crt, 'Insert disk')
 }
@@ -110,6 +129,17 @@ const room = createRoom({
   loaded: () => loaded,
   playing: () => playing,
 })
+computer.onchange = () => {
+  configureDesk()
+  try {
+    if (computer.value === 'auto') localStorage.removeItem('4kb.computer')
+    else localStorage.setItem('4kb.computer', computer.value)
+  } catch {
+    // The selection still applies for the current session.
+  }
+  if (!loaded) idle()
+  if (desk.classList.contains('zoom')) zoom()
+}
 setInterval(() => {
   if (loaded || room.starMode() || shortMotion.matches) return
   idle(true)
@@ -246,7 +276,7 @@ async function insert(item = film) {
     disk.style.transform = ''
     sound.click()
     loaded = reading = true
-    monitor.idle(false, 'READING...')
+    monitor.idle(false, 'READING...', document.documentElement.dataset.machine === 'c64')
     paint()
     await new Promise((done) => setTimeout(done, 620))
     reading = false
@@ -349,6 +379,7 @@ info.onclick = (e) => {
     info.close()
 }
 document.onkeydown = (e) => {
+  if (e.target === computer) return
   if (document.querySelector('dialog[open]') || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
   if (e.code === 'Space') {
     if (e.target.matches('button:focus-visible') && e.target !== $('pause')) return

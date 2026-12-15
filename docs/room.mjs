@@ -178,7 +178,14 @@ export function createRoom({
   sky.onclick = () => stars(false)
   sky.setAttribute('aria-label', 'Saturn and orbiting moons. Click to return to the disk prompt.')
   sky.style.cursor = 'pointer'
-  object('badge', 607, 506, 66, 80, 'Macintosh chime', () => {
+  object('badge', 607, 506, 66, 80, 'Play computer chime', () => {
+    if (isC64()) {
+      emit('rainbow', 711, 503, 22)
+      ;[196, 247, 294, 392, 494, 587, 784].forEach((f, i) =>
+        note(f, 0.055, 0.32, 0.005, 'square', i * 0.065),
+      )
+      return
+    }
     emit('rainbow', 638, 534, 22)
     ;[262, 330, 392, 523, 659].forEach((f, i) => note(f, 0.085, 1.6, 0.015, 'triangle', i * 0.075))
   })
@@ -190,13 +197,14 @@ export function createRoom({
     else if (star) stars(false)
     else insert()
   })
+  const isC64 = () => document.documentElement.dataset.machine === 'c64'
   const pitches = [0, 2, 4, 7, 9]
   function key(col, row) {
     const n = col + 5 * (3 - row)
     const hz = 110 * 2 ** (Math.floor(n / 5) + pitches[n % 5] / 12)
     note(hz, 0.13, 1.35, 0.008, 'triangle')
     note(hz * 2, 0.045, 0.65, 0.01)
-    emit('key', 531 + col * 43, 729 + row * 24, 1)
+    emit('key', 531 + col * 43, (isC64() ? 749 : 729) + row * 24, 1)
   }
   const keyboard = object('keyboard', 510, 712, 601, 101, 'Play the keys', (x, y) =>
     key(Math.min(13, Math.floor(x * 14)), Math.min(3, Math.floor(y * 4))),
@@ -213,6 +221,7 @@ export function createRoom({
   keyboard.style.touchAction = 'none'
   keyboard.onpointerdown = (e) => keyboard.setPointerCapture(e.pointerId)
   document.addEventListener('keydown', (e) => {
+    if (e.target === get('computer')) return
     if (e.repeat || e.altKey || e.metaKey || e.ctrlKey || document.querySelector('dialog[open]')) return
     if (e.key === 'Escape') {
       look(0)
@@ -460,8 +469,9 @@ export function createRoom({
     }
     if (playing() && monitor.notes[3]) {
       const col = (monitor.notes[3] - 36) % 14
-      box(center, '#ffce6c80', 515 + 43 * col, 744, 38, 17)
-      bloom(center, 534 + 43 * col, 752, 54, '#ffe09761')
+      const y = isC64() ? 764 : 744
+      box(center, '#ffce6c80', 515 + 43 * col, y, 38, 17)
+      bloom(center, 534 + 43 * col, y + 8, 54, '#ffe09761')
     }
     for (let j = effects.length - 1; j >= 0; j--) {
       const { type, x, y, start, seed } = effects[j]

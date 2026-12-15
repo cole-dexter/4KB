@@ -164,8 +164,24 @@ export class Monitor {
     this.x = x
     this.y = y
   }
-  idle(blink, text = 'INSERT DISK') {
+  idle(blink, text = 'INSERT DISK', c64 = false) {
     this.clear()
+    if (c64) {
+      this.palette = new Uint8Array(768)
+      this.palette.set([61, 48, 161])
+      this.palette.set([146, 143, 255], 765)
+      this.pixels.fill(255)
+      this.ink = 0
+      this.box(37, 35, 438, 272)
+      this.ink = 255
+      const print = (s, x, y) => letters(this.box.bind(this), s, x, y, 2, 1)
+      print('COMMODORE 64 BASIC V2', 256, 66)
+      print('64K RAM  38911 BASIC BYTES FREE', 256, 102)
+      print('READY.', 90, 157)
+      print(text, 55 + text.length * 6, 194)
+      if (!blink) this.box(55, 221, 12, 17)
+      return
+    }
     // A smiling 3.5 inch disk
     const b = (x, y, w, h) => this.box(196 + x * 5, 82 + y * 5, w * 5, h * 5)
     b(1, 0, 20, 1)

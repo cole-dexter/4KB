@@ -2,6 +2,10 @@
 
 [Play Abyss](https://cole-dexter.github.io/4KB/?disk=abyss) · [Play Ascension](https://cole-dexter.github.io/4KB/?disk=ascension)
 
+Use the **Mac / C64** menu at the top to switch computers. Automatic selects Macintosh on macOS, iOS and iPadOS, and Commodore 64 elsewhere. An explicit choice persists in this browser when storage is available. Select Automatic to clear it. Switching desks keeps your place in the film.
+
+The C64 desk pairs a breadbin keyboard with a 1702 monitor, a 1541 drive and 5¼-inch floppy jackets. Click the Commodore badge for a chime.
+
 Drag either floppy into the drive, or click or tap it. The slot and Space start the selected disk. To change films, eject with E or insert the other disk while the desk is visible.
 
 **Disk 02 · Abyss** follows a tiny survey craft into the midnight zone. Its three-note call travels through a shoal, a glowing jellyfish and a wireframe canyon. Listen for the reply an octave down.
@@ -28,7 +32,7 @@ The books by the coffee contain excerpts from Thoreau and Emerson. The shelf hol
 
 ## Screen sizes and touch
 
-The layout follows the available browser height as mobile toolbars move. On compact screens, the floppy still slides into the Mac before the film expands. Tap the film or the magnifier to return to the desk. Use the side arrows in portrait or a narrow split-screen window. On very wide monitors the desk stays centered with the surrounding colors extended into the margins.
+The layout follows the available browser height as mobile toolbars move. On compact screens, the floppy still slides into the drive before the film expands. Tap the film or the magnifier to return to the desk. Use the side arrows in portrait or a narrow split-screen window. On very wide monitors the desk stays centered with the surrounding colors extended into the margins.
 
 ## Play locally
 
@@ -48,7 +52,7 @@ With Python 3, run `make serve` and open <http://localhost:3000/>. Both disks ar
 
 Each raw big-endian machine-code file is **4,000 bytes**. It includes the scene logic, geometry, sine table, captions and music data. The limit is 4,096 bytes per demo. The browser supplies an interpreter, drawing primitives, font, oscillators and the surrounding desk. These host components are outside the size limit.
 
-The desk depicts a 1984 Macintosh. Its 512 × 342 display has a simulated CRT treatment with monochrome and indexed-color modes. The emulator implements the 68000 instructions used here and a custom graphics and sound monitor. It does not emulate Macintosh ROM services, System Software, physical drive timing or the original one-bit display. The disks run on this monitor. They cannot boot a physical Macintosh. The desk backdrop was created with generative image tools. The floppy, screen, program and interactions are rendered separately.
+Both desks run the same 68000 programs. The Commodore setup simulates the appearance and sounds of the hardware without emulating a 6510 CPU or BASIC. The 512 × 342 display has a simulated CRT treatment with monochrome and indexed-color modes. The emulator implements the 68000 instructions used here and a custom graphics and sound monitor. It does not emulate Macintosh ROM services, System Software, physical drive timing or the original one-bit display. The disks run on this monitor. They cannot boot a physical Macintosh. The desk backdrops were created with generative image tools. The floppies, screen, program and interactions are rendered separately.
 
 ## Build and verify
 
@@ -66,6 +70,7 @@ The following checks are optional. Run them from the repository root.
 
 - Install `machine68k==0.5.3` in a Python virtual environment and run `python3 tests/reference.py ascension` and `python3 tests/reference.py abyss`. This runs the program on Musashi, comparing a digest of every frame’s monitor calls against the JavaScript CPU.
 - With Playwright and Chromium installed, start `make serve` in another terminal. Run `node tests/browser.cjs` after `make offline`. Set `CHROMIUM` to a system Chromium path if needed. Set `BASE_URL` to check a published copy instead of localhost.
+- Run `node tests/computer.cjs` and `ENGINE=webkit node tests/computer.cjs` to check the OS defaults and saved selection.
 - Run `node tests/responsive.cjs` and `ENGINE=webkit node tests/responsive.cjs` with the corresponding Playwright browsers installed. These check touch interactions, window resizing, portrait, landscape, simulated cutout insets, control reachability and playback at 27 viewport sizes. Set `WEBKIT` or `CHROMIUM` for custom executables.
 
 ## Add a disk

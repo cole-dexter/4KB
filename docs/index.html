@@ -7,11 +7,10 @@
     <title>4KB Demos — Ascension</title>
     <meta
       name="description"
-      content="Choose a floppy for the virtual 1984 Macintosh. Explore the stars in Ascension or dive beneath the waves in Abyss, two 4 KB assembly films."
+      content="Choose a floppy for the virtual Macintosh or Commodore 64. Explore the stars in Ascension or dive beneath the waves in Abyss, two 4 KB assembly films."
     />
     <link rel="icon" href="assets/disk.svg" />
     <link rel="stylesheet" href="style.css" />
-    <link rel="preload" href="assets/studio.png" as="image" />
     <script type="module" src="desk.mjs"></script>
   </head>
   <body>
@@ -44,6 +43,14 @@
     <header>
       <h1 aria-label="4KB Demos"><i></i><canvas id="logo"></canvas></h1>
       <nav aria-label="Controls">
+        <label id="machine">
+          <span aria-hidden="true"></span>
+          <select id="computer" aria-label="Desk computer">
+            <option value="auto">Automatic</option>
+            <option value="mac">Macintosh</option>
+            <option value="c64">Commodore 64</option>
+          </select>
+        </label>
         <button id="audio" aria-label="Mute sound" title="Mute sound (M)">
           <svg viewBox="0 0 24 24">
             <path d="M2 9H6L11 4V20L6 15H2Z" fill="currentColor" stroke="none" />

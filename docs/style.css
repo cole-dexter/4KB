@@ -818,8 +818,8 @@ dialog small {
 
 /* Keep the image literal in one shared rule. The offline data URI exceeds
    the maximum length of a CSS custom property in some engines. */
-#scene,
-body::before {
+[data-machine='mac'] #scene,
+html[data-machine='mac'] body::before {
   background-image: url(assets/studio.png);
 }
 @media (max-aspect-ratio: 2/1) {
@@ -880,3 +880,85 @@ body::before {
     width: 94%;
   }
 }
+
+#machine {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.55em;
+  width: calc(var(--button) * 1.7);
+  height: var(--button);
+  background: var(--plate);
+  border: 2px solid #151322;
+  box-shadow: inset 0 0 0 1px #ffe8ca4a, 0 3px 0 #100c1eb3;
+  border-radius: 7px;
+  font: bold clamp(15px, 1.6vmin, 28px) monospace;
+}
+#machine::after {
+  content: '';
+  border: 0.33em solid transparent;
+  border-top-color: currentColor;
+  transform: translateY(25%);
+}
+#machine:hover { background: #463248; }
+#machine:focus-within { outline: 3px solid #ffd568; }
+#computer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+@media (max-width: 405px) {
+  #logo { width: min(100px, 100vw - 285px); }
+}
+@media (max-width: 355px) {
+  #logo { display: none; }
+}
+@media (min-aspect-ratio: 8/5) and (max-height: 520px) {
+  body:has(.zoom) #machine { display: none; }
+}
+[data-machine='c64'] #scene,
+html[data-machine='c64'] body::before {
+  background-image: url(assets/c64.png);
+}
+[data-machine='c64'] #slot {
+  left: 48.6%;
+  width: 15%;
+  top: 64.9%;
+}
+[data-machine='c64'] #badge {
+  top: 51.5% !important;
+  width: 14.5% !important;
+  height: 5% !important;
+}
+[data-machine='c64'] #keyboard { top: 78.3% !important; }
+
+/* A flexible 5.25-inch jacket, with the label clear of the hub. */
+[data-machine='c64'] #disks .floppy {
+  background: radial-gradient(circle at center, #110f1b 9%, #585064 10% 11%, #171522 12% 14%, transparent 15%),
+    linear-gradient(#ffe1af 0 78%, #f97455 78% 85%, #ffd451 85% 92%, #8ddba1 92%) 50% 8% / 86% 29% no-repeat,
+    #302b3b;
+  border-radius: 3%;
+  box-shadow: inset 0 0 0 2px #161321, inset 3px 3px #665773;
+}
+[data-machine='c64'] #disks #abyss {
+  background-color: #136278;
+  box-shadow: inset 0 0 0 2px #121527, inset 3px 3px #58b9b4;
+}
+[data-machine='c64'] #disks .floppy::after {
+  content: '';
+  position: absolute;
+  top: 66%;
+  height: 28%;
+  width: 12%;
+  border-radius: 50% / 22%;
+  background: #14121c;
+  box-shadow: 1px 1px #817585;
+}
+[data-machine='c64'] #disks .floppy .name { top: 9%; }
+[data-machine='c64'] #disks .floppy .issue { top: 20%; left: 31%; }
+[data-machine='c64'] #disks #abyss .name { width: 40%; top: 8%; }
