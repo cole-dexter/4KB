@@ -11,7 +11,8 @@ const slot = $('slot'),
   crt = $('crt')
 const transport = $('transport'),
   seek = $('seek'),
-  info = document.querySelector('dialog')
+  info = $('about')
+const dialogOpen = () => document.querySelector('dialog[open]')
 const computer = $('computer')
 const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent
 const automatic = /Mac|iPhone|iPad|iPod|iOS/i.test(platform) ? 'mac' : 'c64'
@@ -36,7 +37,18 @@ const img = ctx.createImageData(crt.width, crt.height)
 const monitor = new Monitor(),
   sound = new Sound()
 const query = new URLSearchParams(location.search)
-let film, disk, diskFile, duration, ready, score
+let film, disk, duration, ready, score
+const diskFilename = (item) => item.id + '.' + (item.extension ?? 'bin')
+const diskURL = (item) => item.embedded ?? 'disks/' + diskFilename(item)
+const diskCache = new Map()
+async function diskBytes(item) {
+  if (diskCache.has(item)) return diskCache.get(item)
+  const response = await fetch(diskURL(item))
+  if (!response.ok) throw Error('Disk read failed')
+  const bytes = new Uint8Array(await response.arrayBuffer())
+  diskCache.set(item, bytes)
+  return bytes
+}
 const disks = catalog.map((item, i) => {
   const pocket = document.createElement('div')
   pocket.className = 'pocket'
@@ -65,8 +77,6 @@ const disks = catalog.map((item, i) => {
 function selectFilm(item) {
   film = item
   disk = disks[catalog.indexOf(item)]
-  const filename = film.id + '.' + (film.extension ?? 'bin')
-  diskFile = film.embedded ?? 'disks/' + filename
   duration = film.ticks / film.fps
   seek.max = film.ticks - 1
   cpu = undefined
@@ -75,8 +85,8 @@ function selectFilm(item) {
   $('number').textContent = 'DISK ' + String(catalog.indexOf(item) + 1).padStart(2, '0')
   $('title').textContent = film.title
   $('description').textContent = film.description
-  $('download').href = diskFile
-  $('download').download = filename
+  $('download').href = diskURL(film)
+  $('download').download = diskFilename(film)
   $('download').textContent = film.machine === 'c64' ? 'C64 program (.prg) ↓' : 'Download disk ↓'
   $('songDownload').hidden = film.machine !== 'c64'
   $('songDownload').href = film.song ?? 'disks/' + film.id + '.sid'
@@ -137,6 +147,8 @@ const room = createRoom({
   shortMotion,
   insert,
   toggle,
+  openDialog,
+  diskBytes,
   monitor,
   idle,
   loaded: () => loaded,
@@ -162,9 +174,7 @@ setInterval(() => {
 }, 3400)
 async function readDisk() {
   const requested = film
-  const response = await fetch(diskFile)
-  if (!response.ok) throw Error('Disk read failed')
-  const bytes = new Uint8Array(await response.arrayBuffer())
+  const bytes = await diskBytes(requested)
   if (film !== requested) return
   const native = requested.machine === 'c64'
   const program = native
@@ -232,7 +242,7 @@ function pause() {
 }
 function play() {
   if (playing || !loaded || reading) return
-  if (info.open) {
+  if (dialogOpen()) {
     resumeAfterDialog = true
     return
   }
@@ -328,7 +338,7 @@ async function insert(item = film) {
     // Keep the desk visible through insertion. Enlarge the film if the
     // in-cabinet raster would make its smallest captions hard to read.
     if (!desk.classList.contains('zoom') && $('glass').clientWidth < 320) zoom()
-    if (!info.open) $('pause').focus({ preventScroll: true })
+    if (!dialogOpen()) $('pause').focus({ preventScroll: true })
     play()
   } catch (error) {
     console.error(error)
@@ -425,24 +435,32 @@ document.onfullscreenchange = () => {
   keyLabel($('full'), label)
   $('full').title = label + ' (F)'
 }
-$('info').onclick = () => {
-  resumeAfterDialog = playing
-  if (playing) pause()
-  info.showModal()
+function openDialog(dialog) {
+  if (playing) {
+    resumeAfterDialog = true
+    pause()
+  }
+  dialog.showModal()
+  dialog.scrollTop = 0
 }
-info.onclose = () => {
-  if (resumeAfterDialog) play()
-}
-info.onclick = (e) => {
-  if (e.target !== info) return
-  const b = info.getBoundingClientRect()
-  if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)
-    info.close()
+$('info').onclick = () => openDialog(info)
+for (const dialog of document.querySelectorAll('dialog')) {
+  dialog.addEventListener('close', () => {
+    if (!dialogOpen() && resumeAfterDialog) {
+      resumeAfterDialog = false
+      play()
+    }
+  })
+  dialog.onclick = (e) => {
+    if (e.target !== dialog) return
+    const b = dialog.getBoundingClientRect()
+    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)
+      dialog.close()
+  }
 }
 document.onkeydown = (e) => {
   if (e.target === computer) return
-  if (document.querySelector('dialog[open]') || e.repeat || e.ctrlKey || e.metaKey || e.altKey)
-    return
+  if (dialogOpen() || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
   if (e.code === 'Space') {
     if (e.target.matches('button:focus-visible') && e.target !== $('pause')) return
     e.preventDefault()

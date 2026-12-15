@@ -1068,3 +1068,280 @@ html[data-machine='c64'] body::before {
   width: 40%;
   top: 8%;
 }
+
+/* A letter slips out of the foliage and catches on the Saturn print. */
+#envelope {
+  min-width: 44px;
+  min-height: 44px;
+  z-index: 2;
+}
+#envelope::before {
+  content: '';
+  width: 100%;
+  height: 100%;
+  background: url(assets/envelope.svg) center 15% / contain no-repeat;
+  transform-origin: 50% 10%;
+  transform: rotate(-5deg);
+  filter: drop-shadow(2px 5px 0 #080a2290);
+}
+#envelope:is(:hover, :focus-visible)::before {
+  filter: drop-shadow(0 0 5px #ffe193) drop-shadow(2px 5px 0 #080a2290);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #envelope::before {
+    animation: flutter 1.1s ease-in-out;
+  }
+  @keyframes flutter {
+    0% {
+      transform: translate(145%, -180%) rotate(-26deg) scale(0.24);
+      opacity: 0;
+    }
+    32% {
+      transform: translate(61%, -135%) rotate(21deg) scale(0.84);
+      opacity: 1;
+    }
+    64% {
+      transform: translate(-10%, -44%) rotate(-22deg);
+    }
+    84% {
+      transform: rotate(9deg);
+    }
+  }
+}
+@media (max-height: 580px) and (min-aspect-ratio: 6/5) {
+  #plant {
+    top: calc(var(--top) + var(--gap) + var(--button)) !important;
+    min-height: 44px;
+  }
+}
+@media (max-width: 567px) and (min-aspect-ratio: 6/5) {
+  #envelope {
+    transform: translate(-5%, min(0px, 39dvh - 146px));
+  }
+  #desk:has(#envelope:not([hidden])) #hint {
+    visibility: hidden;
+  }
+}
+
+/* Airmail stationery. The two halves sit side by side on short screens. */
+#letter {
+  --paper: #fff0cc;
+  padding: 0;
+  width: min(calc(var(--available) - 24px), 27em);
+  max-width: none;
+  font:
+    clamp(17px, 2.2vmin, 30px) / 1.37 Georgia,
+    serif;
+  color: #322138;
+  border: 1px solid #b97353;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    -52deg,
+    #ad4645 0 0.68em,
+    var(--paper) 0.68em 1.12em,
+    #4f4a79 1.12em 1.8em,
+    var(--paper) 1.8em 2.24em
+  );
+  box-shadow:
+    0 3px 0 #b77654,
+    0 16px 64px #0b071fbd;
+  -webkit-user-select: text;
+}
+#letter::backdrop {
+  background: #0e0a21c7;
+}
+#letter .paper {
+  margin: 0.37em 0;
+  padding: 0.9em 1.18em 1.08em;
+  background: linear-gradient(114deg, #fffcde60, transparent 43%, #db8e5529), var(--paper);
+}
+#letter small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25em 0.8em;
+  margin-bottom: 1.3em;
+  color: #713448;
+  font: bold max(12px, 0.7em) / 1.2 monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+#letter small span {
+  font-weight: normal;
+  letter-spacing: 0.03em;
+}
+#letter form button {
+  font: 25px / 1 monospace;
+  color: #442433;
+  background: var(--paper);
+  top: 0.28em;
+  right: 0.24em;
+}
+#letter form button:hover {
+  color: #9c3038;
+}
+#letter button:focus-visible {
+  outline: 3px solid #80335b;
+  outline-offset: 0;
+}
+#swing {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 512 / 281;
+  font: inherit;
+  position: relative;
+  inset: auto;
+  background: #0c0b1f;
+  color: var(--cream);
+  box-shadow:
+    0 0 0 2px #391c38,
+    0 3px 0 1px #ba835c;
+}
+#swing canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+#swing span {
+  position: relative;
+  font: 0.85em monospace;
+}
+#swing:has(span[hidden])::after {
+  content: '♫';
+  position: absolute;
+  bottom: 0.18em;
+  left: 0.34em;
+  font: 1.4em / 1 serif;
+  color: #ffde99;
+}
+#swing:hover::after {
+  text-shadow: 0 0 8px #ffcc73;
+}
+#letter p {
+  margin: 0.7em 0 0;
+}
+@media (min-width: 360px) {
+  #letter .message span {
+    display: inline-block;
+  }
+}
+#address {
+  font-style: italic;
+}
+#letter footer {
+  background: url(assets/postmark.svg) right center / auto 93% no-repeat;
+  color: #643352;
+  margin-top: 0.85em;
+  padding: 0.35em 0;
+}
+#reply {
+  margin: 0;
+  min-height: 1.2em;
+  font: bold 1.05em / 1.2 monospace;
+  letter-spacing: 0.065em;
+}
+#letter footer p {
+  font-style: italic;
+  margin-top: 0.23em;
+}
+@media (max-width: 445px) {
+  #letter .paper {
+    padding: 0.85em 0.92em;
+  }
+  #letter small {
+    display: grid;
+    margin-bottom: 1em;
+  }
+}
+@media (max-width: 348px) {
+  #letter {
+    font-size: 16px;
+  }
+  #letter footer {
+    background-size: 28% auto;
+  }
+}
+@media (max-height: 625px) and (max-aspect-ratio: 6/5) {
+  #letter {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  #letter .paper {
+    padding: 0.75em 0.65em;
+  }
+  #letter #swing {
+    /* Leave space for the message below a small landscape print. */
+    width: min(100%, max(10em, calc((100dvh - var(--top) - var(--bottom) - 23.75em) * 512 / 281)));
+    margin: auto;
+  }
+  #letter small {
+    font-size: 11px;
+    display: flex;
+    margin-bottom: 2.3em;
+  }
+  #letter p {
+    margin-top: 0.5em;
+  }
+  #letter footer {
+    margin-top: 0.5em;
+  }
+}
+@media (max-height: 685px) and (min-aspect-ratio: 6/5) {
+  #letter {
+    width: min(calc(var(--available) - 24px), 50em);
+  }
+  #letter .paper {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: 1.6em;
+    align-items: center;
+  }
+  #letter small {
+    padding-right: 0;
+  }
+  #letter .message {
+    min-width: 0;
+  }
+  #letter .message::before {
+    content: '';
+    float: right;
+    width: var(--button);
+    height: var(--button);
+  }
+  #letter #address {
+    margin-top: 0;
+  }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 6/5) {
+  #letter {
+    font-size: 16px;
+    line-height: 1.26;
+  }
+  #letter .paper {
+    grid-template-columns: 36% 1fr;
+    gap: 0.8em;
+    padding: 0.75em 1em;
+  }
+  #letter p {
+    margin-top: 0.5em;
+  }
+  #letter footer {
+    background-size: min(27%, 5em) auto;
+    margin-top: 0.3em;
+  }
+}
+@media (max-width: 620px) and (min-aspect-ratio: 6/5) {
+  #letter .paper {
+    grid-template-columns: 30% 1fr;
+    padding: 0.65em;
+  }
+  #letter .message span {
+    display: inline;
+  }
+  #letter #address {
+    font-size: 0.94em;
+  }
+  #letter footer {
+    padding: 0;
+  }
+}

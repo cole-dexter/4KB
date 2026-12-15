@@ -72,6 +72,22 @@ async function run(browser) {
     if (process.env.CAPTURES && [320, 844, 768, 800, 5120].includes(size[0]))
       await page.screenshot({ path: '/tmp/idle' + size[0] + '.png' })
   }
+  // Open the keepsake from the idle desk, including on the shortest landscape.
+  assert.ok(await page.locator('#envelope').isHidden())
+  for (const size of sizes) {
+    await resize(size)
+    const pan = await page.locator('#pan button:last-child').isVisible()
+    if (pan) await page.tap('#pan button:last-child')
+    await page.tap('#plant')
+    await check('#envelope,#poster')
+    await page.tap('#envelope')
+    await page.waitForSelector('#reply:not(:empty)')
+    await check('#letter,#letter form button,#swing,#reply')
+    const overflow = await page.locator('#letter').evaluate((d) => d.scrollWidth > d.clientWidth)
+    if (overflow) errors.push([size, 'letter overflows horizontally'])
+    await page.tap('#letter form button')
+    if (pan) await page.tap('#pan button:first-child')
+  }
   await resize([390, 844])
   await page.evaluate(() => {
     document.documentElement.style.cssText = '--top:59px;--bottom:34px'
@@ -111,7 +127,7 @@ async function run(browser) {
   await page.tap('#info')
   await page.tap('dialog[open] form button')
   assert.deepEqual(errors, [])
-  console.log(engine.name(), sizes.length, 'viewports passed for desk, playback, and touch')
+  console.log(engine.name(), sizes.length, 'viewports passed for desk, letter, playback and touch')
 }
 ;(async () => {
   const browser = await engine.launch({

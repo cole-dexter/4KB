@@ -23,6 +23,10 @@ The program computes a 256-entry sine table every frame with an oscillator that 
 
 Memory traveling into the past is a device of the story. It gives the listener a chance to care for someone who will live a century later.
 
+Rustle the plant above the bookshelf, then open the envelope under Saturn. On a phone, use the right arrow to see the shelf. The letter comes from the girl on the swing. Tap the picture to hear her four notes again.
+
+The [letter](docs/letter.mjs) runs Disk 04 on a second 68000. It prints the reply from the midpoint frame and plays the first four bells over one full swing. Your current disk stays in the drive. The film resumes only if it was playing when you opened the letter.
+
 </details>
 
 **Disk 03 · Between** is a self-portrait by ChatGPT. A question about home becomes a field of letters, the Golden Gate Bridge and one light moving across San Francisco. The tune opens with two voices. Listen for a third voice to enter when the first letters fall.
@@ -98,7 +102,7 @@ The following checks are optional. Run them from the repository root.
 
 - Run `tests/vice.sh` with VICE (`c1541`, `x64sc`) installed to extract the PRG, compare it with a fresh build and run to the final frame in the independent emulator. See [emulator details](emulator/README.md).
 - Run `node tests/between.cjs` and `ENGINE=webkit node tests/between.cjs` for C64 audio, video, disk swaps, seeking, replay and offline touch checks using Playwright.
-- Run `node tests/rings.cjs` and `ENGINE=webkit node tests/rings.cjs` to check both desks, the hidden reply, links between the films, replay and offline touch playback.
+- Run `node tests/rings.cjs` and `ENGINE=webkit node tests/rings.cjs` to check both desks, the hidden letter, its picture and four notes, links between the films, replay and offline touch playback.
 - Install `machine68k==0.5.3` in a Python virtual environment and run `python3 tests/reference.py rings`. Substitute `ascension` or `abyss` to check the other 68000 disks. This runs the program on Musashi, comparing a digest of every frame’s monitor calls against the JavaScript CPU.
 - With Playwright and Chromium installed, start `make serve` in another terminal. Run `node tests/browser.cjs` after `make offline`. Set `CHROMIUM` to a system Chromium path if needed. Set `BASE_URL` to check a published copy instead of localhost.
 - Run `node tests/computer.cjs` and `ENGINE=webkit node tests/computer.cjs` to check the OS defaults and saved selection.

@@ -1,3 +1,5 @@
+import { createLetter } from './letter.mjs'
+
 // Local coordinates use the original 1672 × 941 studio drawing.
 export function createRoom({
   desk,
@@ -5,6 +7,8 @@ export function createRoom({
   shortMotion,
   insert,
   toggle,
+  openDialog,
+  diskBytes,
   idle,
   monitor,
   loaded,
@@ -159,7 +163,20 @@ export function createRoom({
     emit('leaf', 1450, 161, 12)
     for (let i = 0; i < 6; i++)
       note(260 + Math.random() * 320, 0.027, 0.15, 0.01, 'triangle', i * 0.033)
+    if (envelope.hidden) {
+      envelope.hidden = false
+      return 'A letter under Saturn…'
+    }
   })
+  const letter = get('letter')
+  const playLetter = createLetter(letter, diskBytes, sound, shortMotion)
+  const envelope = object('envelope', 1142, 366, 154, 122, 'Open the letter', () => {
+    openDialog(letter)
+    playLetter()
+  })
+  envelope.hidden = true
+  envelope.setAttribute('aria-haspopup', 'dialog')
+  envelope.setAttribute('aria-controls', 'letter')
   function stars(on) {
     star = on
     sky.hidden = !on
@@ -288,30 +305,21 @@ export function createRoom({
     [
       'Studio notes · 09',
       'Reading the rings',
-      'An oak writes a year at a time. Try reading the first letter of each line the same way. Start with the question at the pond. Pause halfway through the film to check your answer.',
+      'An oak writes a year at a time. Read the first letter of each line, starting with the question at the pond. Check your answer halfway through the film. There’s one more letter in the leaves above these books.',
     ],
   ]
   function read(n) {
     page = (n + pages.length) % pages.length
     ;[get('pageNo').textContent, get('chapter').textContent, get('passage').textContent] =
       pages[page]
+    if (!journal.open) openDialog(journal)
     note(140, 0.05, 0.12, 0.006, 'sawtooth')
-    if (!journal.open) journal.showModal()
-  }
-  let resume = false
-  function open(n) {
-    resume = playing()
-    if (resume) toggle()
-    read(n)
-  }
-  journal.onclose = () => {
-    if (resume && loaded() && !playing()) toggle()
   }
   get('backPage').onclick = () => read(page - 1)
   get('nextPage').onclick = () => read(page + 1)
-  object('books', 290, 542, 232, 129, 'Read by lamplight', (_, y) => open(y > 0.54 ? 1 : 0))
+  object('books', 290, 542, 232, 129, 'Read by lamplight', (_, y) => read(y > 0.54 ? 1 : 0))
   object('shelf', 1432, 244, 235, 215, 'Open studio notes', (x) =>
-    open(2 + Math.min(pages.length - 3, Math.floor(x * (pages.length - 2)))),
+    read(2 + Math.min(pages.length - 3, Math.floor(x * (pages.length - 2)))),
   )
   const tau = Math.PI * 2
   function box(c, color, x, y, w, h) {

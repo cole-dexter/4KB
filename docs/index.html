@@ -88,7 +88,7 @@
         </svg>
       </button>
     </div>
-    <dialog aria-labelledby="title">
+    <dialog id="about" aria-labelledby="title">
       <form method="dialog"><button aria-label="Close">×</button></form>
       <small><span id="number"></span> &nbsp; / &nbsp; 4KB DEMOS</small>
       <h2 id="title">Ascension</h2>
@@ -116,6 +116,40 @@
       <h2 id="chapter"></h2>
       <p id="passage"></p>
       <footer><button id="backPage">← Prev</button><button id="nextPage">Next →</button></footer>
+    </dialog>
+    <dialog id="letter" aria-labelledby="address">
+      <form method="dialog"><button aria-label="Close letter">×</button></form>
+      <div class="paper">
+        <div class="picture">
+          <small>Walden Pond <span>100 summers later</span></small>
+          <button
+            id="swing"
+            type="button"
+            aria-label="Play the four notes again"
+            title="Play the four notes again"
+          >
+            <canvas
+              width="512"
+              height="281"
+              aria-label="A girl swings beneath an oak at sunset"
+            ></canvas>
+            <span role="status">Reading Disk 04…</span>
+          </button>
+        </div>
+        <div class="message">
+          <p id="address">To the one who planted our oak,</p>
+          <p>I sing two notes going out and two coming back. My little brother hums along.</p>
+          <p>A century ago you pictured me here and knelt to plant an acorn.</p>
+          <p>
+            Before I was born, I changed one afternoon of yours.
+            <span>You changed every summer of ours.</span>
+          </p>
+          <footer>
+            <h2 id="reply" aria-live="polite"></h2>
+            <p>— The girl on the swing</p>
+          </footer>
+        </div>
+      </div>
     </dialog>
     <div id="roomTip" role="status" hidden></div>
   </body>
