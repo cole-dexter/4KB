@@ -14,7 +14,7 @@ Drag a floppy into the drive, or click or tap it. The slot and Space start the s
 
 On either desk, insert the lime-green floppy. Pause at **0:42** for the inside of the tunnel or **1:28** for the eclipse. Open **ⓘ**, render a 4K wallpaper and download the PNG. The disk traces a wider 3840 × 2160 view of that moment. Before playback, the wallpaper opens on the eclipse.
 
-The standalone HTML file contains the same program, compressed with Zopfli, plus a player. Download it from **ⓘ** or save the [HTML file](docs/disks/axiom.html) locally. Open it in a modern browser and press **START** to loop the film with sound. Both the raw disk and the whole standalone page are exactly **4,000 bytes** each.
+The standalone HTML file contains the same program, compressed with Zopfli, plus a player. Download it from **ⓘ** or save the [HTML file](docs/disks/axiom.html) locally. Open it in a modern browser and press **Play** to loop the film with sound. Tap anywhere to pause or resume. Both the raw disk and the whole standalone page are exactly **4,000 bytes** each.
 
 <details>
 <summary>How AXIOM spends its 4,000 bytes</summary>
@@ -33,6 +33,8 @@ The standalone HTML file contains the same program, compressed with Zopfli, plus
 The program uses WebAssembly SIMD to trace four rays at once. It folds each point into a wedge, rotates it, doubles it and moves it. Three passes turn a box into a field of interlocking surfaces. Folding the vertical coordinate around a moving waterline produces the reflection. A ray stops independently when it reaches a surface, goes beyond the far plane or takes 56 steps.
 
 The same wave approximation that ripples the water drives a detuned FM synthesizer. It writes 3,145,728 samples per channel at 32,768 Hz. At 120 BPM, a sixteenth note lasts exactly 4,096 samples. Each camera move takes four bars. The last eight seconds let the final chord decay.
+
+The [standalone packer](tools/axiom.py) compresses the 4,000-byte module to 2,350 bytes. It treats that stream as one integer and writes it with an alphabet of 93 printable ASCII characters. The result takes 2,875 bytes, leaving 1,125 for the HTML, decoder, canvas, audio and playback controls. The tests decode the page independently and compare every byte with the raw disk. If the audio device never starts, the standalone page steps through the frames silently.
 
 The module has zero imports. It exports memory `m`, audio routine `a()` and frame routine `v(seconds, width, height)`. See the [source header](src/axiom.wat) for the memory layout. The 32 MiB working space holds generated pixels and sound. The desk runs the program in a worker, follows the audio clock and varies the live resolution with rendering speed. Pausing requests a sharper still. The wallpaper renderer uses a separate instance so it can reuse the audio space for pixels.
 
@@ -136,7 +138,7 @@ The following checks are optional. Run them from the repository root.
 
 - Run `tests/vice.sh` with VICE (`c1541`, `x64sc`) installed to extract the PRG, compare it with a fresh build and run to the final frame in the independent emulator. See [emulator details](emulator/README.md).
 - Run `node tests/between.cjs` and `ENGINE=webkit node tests/between.cjs` for C64 audio, video, disk swaps, seeking, replay and offline touch checks using Playwright.
-- Run `node tests/axiom.cjs` and `ENGINE=webkit node tests/axiom.cjs` to compare the paused picture and stereo samples with the raw disk and check the two offline editions.
+- Run `node tests/axiom.cjs` with Playwright to compare the paused picture and stereo samples with the raw disk, export a 4K wallpaper and check both offline editions. Set `ENGINE=webkit` or `ENGINE=firefox` to check those browsers. The audio clock check needs a working output. A PulseAudio null sink works for headless Firefox.
 - Run `node tests/rings.cjs` and `ENGINE=webkit node tests/rings.cjs` to check both desks, the hidden letter, its picture and four notes, links between the films, replay and offline touch playback.
 - Install `machine68k==0.5.3` in a Python virtual environment and run `python3 tests/reference.py rings`. Substitute `ascension` or `abyss` to check the other 68000 disks. This runs the program on Musashi, comparing a digest of every frame’s monitor calls against the JavaScript CPU.
 - With Playwright and Chromium installed, start `make serve` in another terminal. Run `node tests/browser.cjs` after `make offline`. Set `CHROMIUM` to a system Chromium path if needed. Set `BASE_URL` to check a published copy instead of localhost.

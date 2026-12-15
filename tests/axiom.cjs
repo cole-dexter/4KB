@@ -1,8 +1,8 @@
 // Exercise the real worker, audio clock and two offline editions in each browser.
 const assert = require('node:assert/strict')
 const { readFileSync } = require('node:fs')
-const { chromium, webkit } = require('playwright')
-const engine = process.env.ENGINE === 'webkit' ? webkit : chromium
+const { chromium, webkit, firefox } = require('playwright')
+const engine = { chromium, webkit, firefox }[process.env.ENGINE || 'chromium']
 const site = process.env.BASE_URL || 'http://127.0.0.1:3000/'
 const disk = readFileSync('docs/disks/axiom.wasm')
 const demo = new WebAssembly.Instance(new WebAssembly.Module(disk)).exports
@@ -20,6 +20,7 @@ function observe() {
     const b = this.buffer
     if (b?.duration === 96 && b.numberOfChannels === 2 && b.sampleRate === 32768) {
       const samples = [0, 1].map((i) => b.getChannelData(i)[1234567])
+      window.music = this.context
       window.tracks.push({ samples, offset: args[1] ?? 0 })
     }
     return start.apply(this, args)
@@ -32,7 +33,7 @@ async function check(browser) {
     const page = await browser.newPage({
       viewport: offline ? { width: 390, height: 844 } : { width: 1366, height: 768 },
       hasTouch: !!offline,
-      isMobile: !!offline,
+      isMobile: !!offline && engine !== firefox,
       reducedMotion: 'reduce',
     })
     page.on('pageerror', (e) => errors.push(e.message))
@@ -141,7 +142,7 @@ async function check(browser) {
   await phone.close()
 
   const mini = await open('docs/disks/axiom.html')
-  await mini.waitForFunction(() => window.onclick != null)
+  await mini.waitForFunction(() => document.documentElement.onclick != null)
   const poster = await mini.locator('canvas').evaluate((c) => c.toDataURL())
   const target = await mini.locator('button').boundingBox()
   assert.ok(target.width >= 44 && target.height >= 44)
@@ -151,6 +152,22 @@ async function check(browser) {
     poster,
   )
   assert.deepEqual(await mini.evaluate(() => window.tracks[0].samples), samples)
+  await mini.tap('canvas')
+  await mini.waitForFunction(() => window.music.state === 'suspended')
+  const still = await mini.locator('canvas').evaluate((c) => c.toDataURL())
+  const offset = await mini.evaluate(() => window.music.currentTime)
+  await mini.waitForTimeout(150)
+  assert.equal(await mini.evaluate(() => window.music.currentTime), offset)
+  assert.equal(await mini.locator('canvas').evaluate((c) => c.toDataURL()), still)
+  await mini.tap('button')
+  await mini.waitForFunction(
+    (time) => window.music.state === 'running' && window.music.currentTime > time + 0.15,
+    offset,
+  )
+  assert.equal(await mini.evaluate(() => window.tracks.length), 1)
+  assert.notEqual(await mini.locator('canvas').evaluate((c) => c.toDataURL()), still)
+  await mini.touchscreen.tap(16, 140)
+  await mini.waitForFunction(() => window.music.state === 'suspended')
   await mini.close()
   assert.deepEqual(errors, [])
   console.log(
@@ -161,7 +178,7 @@ async function check(browser) {
 
 ;(async () => {
   const browser = await engine.launch({
-    executablePath: engine === webkit ? process.env.WEBKIT : process.env.CHROMIUM,
+    executablePath: process.env[engine.name().toUpperCase()],
   })
   try {
     await check(browser)

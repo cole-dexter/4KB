@@ -131,7 +131,17 @@ let start,
   seeking = false,
   revision = 0
 const timeString = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0')
-const keyLabel = (el, str) => el.setAttribute('aria-label', str)
+function keyLabel(el, str) {
+  if (el.getAttribute('aria-label') !== str) el.setAttribute('aria-label', str)
+}
+// Keep the slider frame-accurate without rewriting the same live output
+// and accessible time 30 to 50 times a second.
+function showTime(seconds) {
+  const text = timeString(seconds)
+  if (seek.getAttribute('aria-valuetext') === text) return
+  $('time').textContent = text
+  seek.setAttribute('aria-valuetext', text)
+}
 const paint = () => monitor.paint(ctx, img)
 label($('logo'), '4KB DEMOS', 2)
 label($('instruction'), matchMedia('(pointer:coarse)').matches ? 'TAP TO PLAY' : 'DRAG TO SLOT', 1)
@@ -224,8 +234,7 @@ function showFrame() {
     keyLabel(crt, monitor.caption || film.title)
     lastTick = tick
     seek.value = tick
-    $('time').textContent = timeString(position)
-    seek.setAttribute('aria-valuetext', timeString(position))
+    showTime(position)
   }
   if (playing && score) sound.schedule(score, position, film.fps)
 }
@@ -240,8 +249,7 @@ function update() {
   if (position >= duration) {
     pause()
     showFrame()
-    $('time').textContent = timeString(duration)
-    seek.setAttribute('aria-valuetext', timeString(duration))
+    showTime(duration)
     keyLabel($('pause'), 'Replay')
     return
   }
@@ -444,7 +452,7 @@ seek.oninput = async () => {
     cancelAnimationFrame(animation)
     seeking = true
     const token = ++revision
-    $('time').textContent = timeString(position)
+    showTime(position)
     const current = () => token === revision
     await cpu.seek(seek.valueAsNumber, current, (t) => {
       $('status').textContent = 'Fast-forwarding C64 · ' + timeString(t / film.fps)

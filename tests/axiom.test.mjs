@@ -13,8 +13,18 @@ test('both editions fit in 4,000 bytes and the player embeds the original disk',
   const html = file('html')
   assert.equal(bytes.length, 4000)
   assert.equal(html.length, 4000)
-  const encoded = html.toString('ascii').match(/data:;base64,([A-Za-z0-9+/=]+)/)[1]
-  assert.deepEqual(inflateSync(Buffer.from(encoded, 'base64')), bytes)
+  // Independently recover the disk from the string literal.
+  const encoded = html.toString('ascii').match(/for\(j of"([^"]+)"/)[1]
+  const alphabet = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).filter(
+    (c) => c !== '"' && c !== '\\',
+  )
+  let value = 0n
+  for (const c of encoded) {
+    const digit = alphabet.indexOf(c)
+    assert.notEqual(digit, -1)
+    value = value * 93n + BigInt(digit)
+  }
+  assert.deepEqual(inflateSync(Buffer.from(value.toString(16), 'hex')), bytes)
   assert.deepEqual(WebAssembly.Module.imports(module), [])
   assert.deepEqual(
     WebAssembly.Module.exports(module)
