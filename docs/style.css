@@ -72,7 +72,7 @@ canvas {
 #slot,
 #scan,
 #dock,
-#disk,
+.floppy,
 #hint {
   position: absolute;
 }
@@ -111,7 +111,7 @@ canvas {
   height: 100%;
 }
 #crt {
-  filter: drop-shadow(0 0 4px #c6fce144);
+  will-change: transform;
   image-rendering: auto;
 }
 #scan {
@@ -147,16 +147,17 @@ canvas {
   box-shadow: 0 0 15px 6px #ffdc77;
 }
 #dock {
-  width: min(20dvh, calc(var(--side) * 0.424));
+  width: clamp(50px, calc(var(--side) * 0.255), 18dvh);
   aspect-ratio: 1;
-  left: calc(100% - var(--side) * 0.26);
+  left: calc(100% - var(--side) * 0.309);
   top: min(80%, calc(100% - var(--bottom) - 12dvh));
   transform: translate(-50%, -50%);
 }
-#disk {
+.floppy {
   inset: 0;
   background: url(assets/disk.svg) center/contain no-repeat;
-  transform: rotate(10deg) scaleY(0.92);
+  transform: rotate(-6deg) scaleY(0.94);
+  pointer-events: auto;
   filter: drop-shadow(0.3vw 0.6vw 0 #150e20a6) drop-shadow(0 4px 7px #20091496);
   touch-action: none;
   cursor: grab;
@@ -164,20 +165,20 @@ canvas {
     filter 0.2s,
     transform 0.25s;
 }
-#disk:hover,
-#disk:focus-visible {
+.floppy:hover,
+.floppy:focus-visible {
   filter: drop-shadow(0 0 3px #ffdd81) drop-shadow(0 8px 10px #200914);
   transform: translateY(-5%) rotate(5deg);
 }
-#disk canvas {
+.floppy canvas {
   position: absolute;
   pointer-events: none;
 }
-#name {
+.name {
   width: 68%;
   top: 47%;
 }
-#issue {
+.issue {
   width: 37%;
   top: 67%;
   left: 16%;
@@ -193,7 +194,7 @@ canvas {
   pointer-events: none;
 }
 #instruction {
-  width: 80%;
+  width: 118%;
 }
 #hint svg {
   width: 11%;
@@ -204,7 +205,7 @@ canvas {
     transform: translateY(35%);
   }
 }
-.drag #disk {
+.drag .floppy {
   cursor: grabbing;
   transition: none;
 }
@@ -212,8 +213,8 @@ canvas {
 .busy #hint {
   display: none;
 }
-.busy #dock {
-  pointer-events: none;
+.zoom #dock {
+  display: none;
 }
 header {
   position: fixed;
@@ -427,17 +428,17 @@ h2 {
     background: linear-gradient(#19162c, #282039);
   }
   #dock {
-    width: min(29vw, var(--tray) * 0.78);
+    width: min(27vw, var(--tray) * 0.77);
     top: calc(100% - var(--bottom) - var(--tray) / 2);
-    left: 68%;
+    left: 50%;
   }
   #hint {
-    bottom: 30%;
-    left: -125%;
+    bottom: 42%;
+    left: -10%;
     gap: 12px;
   }
   #hint svg {
-    transform: rotate(-90deg);
+    display: none;
     animation: none;
   }
 }
@@ -468,7 +469,7 @@ h2 {
   #slot:disabled:after {
     animation: none;
   }
-  #disk {
+  .floppy {
     transition: none;
   }
 }
@@ -560,7 +561,7 @@ h2 {
     0 0 58px rgb(163 234 255 / var(--glow, 0.3)),
     0 0 130px #7893ff26;
 }
-#desk.dim #disk {
+#desk.dim .floppy {
   filter: brightness(0.78) drop-shadow(0 5px 6px #07041c);
 }
 .object {
@@ -749,13 +750,13 @@ h2 {
     min-height: 44px;
     min-width: 44px;
   }
-  #disk {
+  .floppy {
     -webkit-touch-callout: none;
   }
 }
 @media (max-height: 500px) and (min-aspect-ratio: 6/5) {
   #instruction {
-    width: max(100%, 86px);
+    width: max(92px, 122%);
   }
   #hint {
     bottom: 110%;
@@ -764,12 +765,10 @@ h2 {
   #hint svg {
     width: 14px;
   }
-  #hint {
-    left: -20%;
-  }
+
   #dock {
-    width: clamp(56px, 21dvh, 105px);
-    left: min(calc(100% - var(--side) * 0.26), calc(100% - 55px));
+    width: clamp(49px, calc(var(--side) * 0.256), 18dvh);
+    left: min(calc(100% - var(--side) * 0.31), calc(100% - 59px));
   }
 }
 /* Keep dismissal available after scrolling through a long book or help page. */
@@ -826,5 +825,58 @@ body::before {
 @media (max-aspect-ratio: 2/1) {
   body::before {
     display: none;
+  }
+}
+
+#disks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pocket {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pocket:first-child {
+  left: -55%;
+  right: 55%;
+}
+.pocket:last-child {
+  right: -55%;
+  left: 55%;
+}
+#abyss {
+  background-image: url(assets/abyss.svg);
+  transform: rotate(7deg) scaleY(0.94);
+}
+#abyss .name {
+  width: 50%;
+  top: 45%;
+}
+#abyss .issue {
+  width: 39%;
+  top: 66%;
+}
+#abyss:is(:hover, :focus-visible) {
+  transform: translateY(-5%) rotate(3deg);
+}
+.floppy.selected {
+  filter: drop-shadow(0 0 5px #fff7b2) drop-shadow(0 5px 6px #140515);
+}
+.pocket:has(.floppy:active) {
+  z-index: 4;
+}
+@media not all and (min-aspect-ratio: 6/5) {
+  .pocket:first-child {
+    left: -118%;
+    right: 118%;
+  }
+  .pocket:last-child {
+    right: -118%;
+    left: 118%;
+  }
+  #instruction {
+    width: 94%;
   }
 }

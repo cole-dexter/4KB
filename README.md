@@ -1,6 +1,14 @@
 # 4KB Demos
 
-[Play Ascension](https://cole-dexter.github.io/4KB/)
+[Play Abyss](https://cole-dexter.github.io/4KB/?disk=abyss) · [Play Ascension](https://cole-dexter.github.io/4KB/?disk=ascension)
+
+Drag either floppy into the drive, or click or tap it. The slot and Space start the selected disk. To change films, eject with E or insert the other disk while the desk is visible.
+
+**Disk 02 · Abyss** follows a tiny survey craft into the midnight zone. Its three-note call travels through a shoal, a glowing jellyfish and a wireframe canyon. Listen for the reply an octave down.
+
+The 64-second film runs at 32 ticks per second. A single 256-entry sine table drives the waves, propeller, jellyfish and whale. The disk spends 48 bytes on color, from deep indigo through turquoise to the last light of dawn. Its 96 paired whale contours take 192 bytes. The same wavefront routine sends the song in both directions.
+
+[Assembly source](src/abyss.s) · [4,000-byte disk](docs/disks/abyss.bin) · [Teal floppy](docs/assets/abyss.svg)
 
 **Disk 01 · Ascension** is an 80-second film written in Motorola 68000 assembly. Drag the labeled floppy into the slot below the screen, or click or tap the disk. Turn on sound for the original four-voice score.
 
@@ -24,7 +32,7 @@ The layout follows the available browser height as mobile toolbars move. On comp
 
 ## Play locally
 
-With Python 3, run `make serve` and open <http://localhost:3000/>. The disk is checked in. No package installation, Apple ROM, or external service is needed to play. Run `make offline` with Node.js to produce a self-contained `build/4kb-demos.html` for offline playback.
+With Python 3, run `make serve` and open <http://localhost:3000/>. Both disks are checked in. No package installation, Apple ROM, or external service is needed to play. Run `make offline` with Node.js to produce a self-contained `build/4kb-demos.html` for offline playback.
 
 | Action | Control |
 | --- | --- |
@@ -38,9 +46,9 @@ With Python 3, run `make serve` and open <http://localhost:3000/>. The disk is c
 
 ## What fits in 4 KB
 
-The entire raw big-endian machine-code file is **4,000 bytes**. It includes the scene logic, geometry, sine table, captions and music data. The limit is 4,096 bytes per demo. The browser supplies an interpreter, drawing primitives, font, oscillators and the surrounding desk. These host components are outside the size limit.
+Each raw big-endian machine-code file is **4,000 bytes**. It includes the scene logic, geometry, sine table, captions and music data. The limit is 4,096 bytes per demo. The browser supplies an interpreter, drawing primitives, font, oscillators and the surrounding desk. These host components are outside the size limit.
 
-The desk depicts a 1984 Macintosh. Its 512 × 342 display has a simulated CRT treatment and grayscale shading. The emulator implements the 68000 instructions used here and a custom graphics and sound monitor. It does not emulate Macintosh ROM services, System Software, physical drive timing or the original one-bit display. The disk is a program for this monitor, not a bootable Macintosh floppy. The desk backdrop was created with generative image tools. The floppy, screen, program and interactions are rendered separately.
+The desk depicts a 1984 Macintosh. Its 512 × 342 display has a simulated CRT treatment with monochrome and indexed-color modes. The emulator implements the 68000 instructions used here and a custom graphics and sound monitor. It does not emulate Macintosh ROM services, System Software, physical drive timing or the original one-bit display. The disks run on this monitor. They cannot boot a physical Macintosh. The desk backdrop was created with generative image tools. The floppy, screen, program and interactions are rendered separately.
 
 ## Build and verify
 
@@ -54,18 +62,18 @@ make offline
 
 Use `make CROSS=m68k-elf-` with an alternative GNU cross toolchain. The Makefile assembles for the original 68000, links at address zero and rejects oversized output before replacing a disk. To confirm reproducibility, run `git diff --exit-code -- docs/disks` after rebuilding.
 
-Optional checks from the repository root:
+The following checks are optional. Run them from the repository root.
 
-- Install `machine68k==0.5.3` in a Python virtual environment and run `python3 tests/reference.py`. This runs the program on Musashi, comparing a digest of every frame’s monitor calls against the JavaScript CPU.
+- Install `machine68k==0.5.3` in a Python virtual environment and run `python3 tests/reference.py ascension` and `python3 tests/reference.py abyss`. This runs the program on Musashi, comparing a digest of every frame’s monitor calls against the JavaScript CPU.
 - With Playwright and Chromium installed, start `make serve` in another terminal. Run `node tests/browser.cjs` after `make offline`. Set `CHROMIUM` to a system Chromium path if needed. Set `BASE_URL` to check a published copy instead of localhost.
-
 - Run `node tests/responsive.cjs` and `ENGINE=webkit node tests/responsive.cjs` with the corresponding Playwright browsers installed. These check touch interactions, window resizing, portrait, landscape, simulated cutout insets, control reachability and playback at 27 viewport sizes. Set `WEBKIT` or `CHROMIUM` for custom executables.
 
 ## Add a disk
 
 1. Create `src/<id>.s` with a global `start` at the first byte. Follow the [monitor reference](MONITOR.md). Each frame must be independently renderable so seeking works.
 2. Add the disk to [the catalog](docs/catalog.mjs). Give it a stable ID, short label, tick count, rate and description. The first entry is the default. Each disk gets a URL ending in `?disk=<id>`. The info window links to other disks automatically.
-3. Run `make -B test offline`, check the film on the desk, then commit the source, catalog and generated `docs/disks/<id>.bin`.
+3. The catalog generates a floppy button with a pixel label for each disk. For custom artwork, add an SVG in `docs/assets`, target the disk ID in `docs/style.css` and embed the SVG in `tools/offline.mjs`. Update the pocket positions for more than two floppies and include the new button in the viewport checks.
+4. Run `make -B test offline`, check the film on the desk, then commit the source, catalog and generated `docs/disks/<id>.bin`.
 
 ## GitHub Pages
 

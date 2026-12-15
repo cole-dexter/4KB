@@ -84,6 +84,39 @@ async function run(browser) {
   await page.click('#eject')
   assert.equal(await label('#crt'), 'Insert disk')
 
+  // Insert disk two by dragging, scrub the complete film and swap without a reload.
+  await page.dragAndDrop('#abyss', '#slot')
+  await page.waitForSelector('#transport:visible')
+  await page.click('#pause')
+  assert.equal(await label('#crt'), 'A B Y S S')
+  assert.equal(await visible('#abyss'), false)
+  assert.equal(await visible('#disk'), true)
+  assert.match(page.url(), /disk=abyss/)
+  assert.equal(await page.getAttribute('#seek', 'max'), '2047')
+  await page.click('#info')
+  assert.match(await page.innerText('#details'), /4000 bytes · 1:04/)
+  assert.equal(await page.getAttribute('#download', 'download'), 'abyss.bin')
+  await page.keyboard.press('Escape')
+  await page.click('#zoom')
+  const abyssCaptions = new Set()
+  for (let i = 0; i < 8; i++) {
+    await seek(i * 256 + 120)
+    abyssCaptions.add(await label('#crt'))
+  }
+  assert.equal(abyssCaptions.size, 8)
+  await page.click('#zoom')
+  await page.click('#disk')
+  await page.waitForSelector('#transport:visible')
+  assert.equal(await label('#crt'), 'ASCENSION')
+  await page.dragAndDrop('#abyss', '#slot')
+  await page.waitForSelector('#transport:visible')
+  assert.equal(await label('#crt'), 'A B Y S S')
+  await page.click('#eject')
+  await page.reload()
+  await page.waitForSelector('#abyss.selected')
+  await page.click('#slot')
+  await page.waitForSelector('#transport:visible')
+  assert.equal(await label('#crt'), 'A B Y S S')
   const phone = await browser.newPage({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
@@ -107,6 +140,10 @@ async function run(browser) {
     /^url/,
   )
   await phone.tap('#eject')
+  await phone.tap('#abyss')
+  await phone.waitForSelector('#transport:visible')
+  assert.equal(await phone.getAttribute('#crt', 'aria-label'), 'A B Y S S')
+  await phone.tap('#eject')
   for (const [width, height] of [
     [320, 568],
     [390, 844],
@@ -118,7 +155,7 @@ async function run(browser) {
     [844, 390],
   ]) {
     await phone.setViewportSize({ width, height })
-    for (const selector of ['#disk', '#hint', '#slot', '#glass', 'nav']) {
+    for (const selector of ['#disk', '#abyss', '#hint', '#slot', '#glass', 'nav']) {
       const b = await phone.locator(selector).boundingBox()
       assert.ok(
         b.x >= 0 && b.y >= 0 && b.x + b.width <= width && b.y + b.height <= height,

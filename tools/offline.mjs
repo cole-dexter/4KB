@@ -30,6 +30,7 @@ const html = read('index.html')
     '<script type="module" src="desk.mjs"></script>',
     () => '<script type="module">' + js + '</script>',
   )
+  .replaceAll('assets/abyss.svg', url('image/svg+xml', 'assets/abyss.svg'))
   .replaceAll('assets/disk.svg', url('image/svg+xml', 'assets/disk.svg'))
   .replaceAll('assets/studio.png', url('image/png', 'assets/studio.png'))
 mkdirSync('build', { recursive: true })

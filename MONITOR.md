@@ -18,6 +18,7 @@ Calls preserve registers and condition codes. Coordinates are signed words, rela
 | `trap #5` | Set ink brightness to D0.W, clamped to 0–255. |
 | `trap #6` | D0–D2 supply three sustained MIDI pitches sampled every 64 ticks. D3 supplies a bell pitch every 8 ticks, with 0 for a rest. Supply all four every frame. |
 | `trap #7` | Set whole-frame brightness to D0.W, clamped to 0–255. |
+| `trap #8` | Load 16 consecutive RGB triplets from A0 for this frame. Ink values 0, 16, …, 240 select the stops. Intermediate indices interpolate adjacent colors. Entries 241–255 use the last color. Call before drawing and use trap #7 to fade the image. |
 
 ## A minimal disk
 

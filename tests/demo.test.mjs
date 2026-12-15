@@ -68,3 +68,38 @@ test('seeking agrees with a cold start, including scratch memory scenes', () => 
     assert.deepEqual(m.pixels, other.pixels)
   }
 })
+
+test('Abyss renders eight shots with a 16-color palette and a pitched reply', () => {
+  const film = catalog.find((d) => d.id === 'abyss')
+  const m = new Monitor()
+  const code = bytes(film.id)
+  assert.equal(code.length, 4000)
+  const cpu = new M68k(code, m.trap.bind(m))
+  const shots = new Set()
+  const melody = []
+  for (let tick = 0; tick < film.ticks; tick++) {
+    m.clear()
+    cpu.frame(tick)
+    assert.equal(cpu.a[7], 65536)
+    assert.equal(m.palette.length, 768)
+    assert.equal(m.notes.length, 4)
+    assert.ok(m.caption && m.pixels.some((p) => p >= 160))
+    shots.add(m.caption)
+    melody.push(m.notes[3])
+  }
+  assert.equal(shots.size, 8)
+  assert.equal(m.caption, 'WE SANG UNTIL DAWN.')
+  for (const t of [0, 24, 40]) assert.equal(melody[t] - 12, melody[1152 + t])
+  assert.deepEqual(Buffer.from(cpu.mem.buffer, 0, code.length), code)
+  m.idle(false)
+  assert.equal(m.palette, null)
+  // A seek into the tunnel must populate the ring buffer before using it.
+  for (const tick of [1390, 1328, 1535, 1280, 1944]) {
+    const fresh = new Monitor()
+    fresh.clear()
+    new M68k(code, fresh.trap.bind(fresh)).frame(tick)
+    m.clear()
+    cpu.frame(tick)
+    assert.deepEqual(m.pixels, fresh.pixels)
+  }
+})

@@ -76,6 +76,7 @@ export class Monitor {
     this.notes = []
   }
   clear() {
+    this.palette = null
     this.pixels.fill(0)
     this.notes = []
     this.caption = ''
@@ -143,6 +144,20 @@ export class Monitor {
       case 7:
         this.level = Math.max(0, Math.min(255, x - 256))
         return
+      case 8: {
+        // Sixteen packed RGB stops. Interpolate the 16 shades after each stop.
+        const colors = new Uint8ClampedArray(256 * 3)
+        for (let i = 0; i < 256; i++) {
+          const start = a[0] + (i >> 4) * 3
+          const end = Math.min(start + 3, a[0] + 45)
+          const f = (i & 15) / 16
+          for (let ch = 0; ch < 3; ch++) {
+            colors[i * 3 + ch] = mem.getUint8(start + ch) * (1 - f) + mem.getUint8(end + ch) * f
+          }
+        }
+        this.palette = colors
+        return
+      }
       default:
         throw Error('Unknown monitor call')
     }
@@ -176,6 +191,18 @@ export class Monitor {
   paint(ctx, img) {
     const { pixels, level } = this
     const data = img.data
+    if (this.palette) {
+      const gain = level / 255
+      for (let i = 0, j = 0; i < pixels.length; i++, j += 4) {
+        const p = pixels[i] * 3
+        data[j] = this.palette[p] * gain
+        data[j + 1] = this.palette[p + 1] * gain
+        data[j + 2] = this.palette[p + 2] * gain
+        data[j + 3] = 255
+      }
+      ctx.putImageData(img, 0, 0)
+      return
+    }
     for (let i = 0, j = 0; i < pixels.length; i++, j += 4) {
       const p = (pixels[i] * level) / 255
       data[j] = 17 + p * 0.91

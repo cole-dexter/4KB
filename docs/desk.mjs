@@ -5,8 +5,7 @@ import { Monitor, label } from './pixels.mjs'
 import { Sound } from './audio.mjs'
 
 const $ = (id) => document.getElementById(id)
-const disk = $('disk'),
-  slot = $('slot'),
+const slot = $('slot'),
   desk = $('desk'),
   crt = $('crt')
 const transport = $('transport'),
@@ -17,23 +16,65 @@ const img = ctx.createImageData(crt.width, crt.height)
 const monitor = new Monitor(),
   sound = new Sound()
 const query = new URLSearchParams(location.search)
-const film = catalog.find((item) => item.id === query.get('disk')) ?? catalog[0]
-const diskFile = film.embedded ?? 'disks/' + film.id + '.bin'
-const number = String(catalog.indexOf(film) + 1).padStart(2, '0')
-document.title = '4KB Demos — ' + film.title
-$('number').textContent = 'DISK ' + number
-$('title').textContent = film.title
-$('description').textContent = film.description
-$('download').href = diskFile
-$('download').download = film.id + '.bin'
-for (const other of catalog) {
-  if (other === film) continue
-  const link = document.createElement('a')
-  link.href = '?disk=' + other.id
-  link.textContent = 'Load ' + other.title + ' →'
-  $('others').append(link)
+let film, disk, diskFile, duration, ready
+const disks = catalog.map((item, i) => {
+  const pocket = document.createElement('div')
+  pocket.className = 'pocket'
+  const button = document.createElement('button')
+  button.id = i === 0 ? 'disk' : item.id
+  button.className = 'floppy'
+  button.draggable = false
+  button.setAttribute('aria-label', 'Insert ' + item.title + ' disk')
+  button.title =
+    item.title +
+    ' · ' +
+    Math.floor(item.ticks / item.fps / 60) +
+    ':' +
+    String((item.ticks / item.fps) % 60).padStart(2, '0')
+  const name = document.createElement('canvas'),
+    issue = document.createElement('canvas')
+  name.className = 'name'
+  issue.className = 'issue'
+  label(name, item.title.toUpperCase(), 1, '#202338')
+  label(issue, 'DISK ' + String(i + 1).padStart(2, '0'), 1, '#423143')
+  button.append(name, issue)
+  pocket.append(button)
+  $('disks').append(pocket)
+  return button
+})
+function selectFilm(item) {
+  film = item
+  disk = disks[catalog.indexOf(item)]
+  diskFile = film.embedded ?? 'disks/' + film.id + '.bin'
+  duration = film.ticks / film.fps
+  seek.max = film.ticks - 1
+  cpu = undefined
+  $('details').textContent = 'Reading disk…'
+  document.title = '4KB Demos — ' + film.title
+  $('number').textContent = 'DISK ' + String(catalog.indexOf(item) + 1).padStart(2, '0')
+  $('title').textContent = film.title
+  $('description').textContent = film.description
+  $('download').href = diskFile
+  $('download').download = film.id + '.bin'
+  $('others').replaceChildren()
+  for (const other of catalog) {
+    if (other === film) continue
+    const link = document.createElement('a')
+    link.href = '?disk=' + other.id
+    link.textContent = 'Play ' + other.title + ' →'
+    link.onclick = (e) => {
+      e.preventDefault()
+      resumeAfterDialog = false
+      info.close()
+      insert(other)
+    }
+    $('others').append(link)
+  }
+  slot.setAttribute('aria-label', 'Insert ' + film.title + ' disk')
+  ready = readDisk().catch(() => {
+    if (film === item) $('details').textContent = 'Disk offline. Insert to retry.'
+  })
 }
-const duration = film.ticks / film.fps
 const shortMotion = matchMedia('(prefers-reduced-motion:reduce)')
 let cpu,
   playing = false,
@@ -49,11 +90,9 @@ const timeString = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).
 const keyLabel = (el, str) => el.setAttribute('aria-label', str)
 const paint = () => monitor.paint(ctx, img)
 label($('logo'), '4KB DEMOS', 2)
-label($('name'), film.title.toUpperCase(), 1, '#292039')
-keyLabel(disk, 'Insert ' + film.title + ' disk')
-label($('issue'), 'DISK ' + number, 0, '#6e3d37')
 label($('instruction'), matchMedia('(pointer:coarse)').matches ? 'TAP TO PLAY' : 'DRAG TO SLOT', 1)
-seek.max = film.ticks - 1
+selectFilm(catalog.find((item) => item.id === query.get('disk')) ?? catalog[0])
+if (query.has('disk')) disk.classList.add('selected')
 function idle(blink = false) {
   monitor.idle(blink)
   paint()
@@ -79,17 +118,15 @@ setInterval(() => {
   }, 145)
 }, 3400)
 async function readDisk() {
+  const requested = film
   const response = await fetch(diskFile)
   if (!response.ok) throw Error('Disk read failed')
   const bytes = new Uint8Array(await response.arrayBuffer())
+  if (film !== requested) return
   cpu = new M68k(bytes, monitor.trap.bind(monitor))
   $('details').textContent =
     '68000 assembly · ' + bytes.length + ' bytes · ' + timeString(duration) + ' · 512 × 342'
 }
-const ready = readDisk().catch(() => {
-  $('details').textContent = 'Disk offline. Insert to retry.'
-})
-
 function showFrame() {
   const tick = Math.min(film.ticks - 1, Math.floor(position * film.fps))
   if (lastTick !== tick) {
@@ -170,8 +207,16 @@ function midpoint(el) {
   return { x: b.left + b.width / 2, y: b.top + b.height / 2, width: b.width, height: b.height }
 }
 const offset = (x, y) => 'translate(' + x + 'px,' + y + 'px)'
-async function insert() {
-  if (desk.classList.contains('busy')) return
+async function insert(item = film) {
+  if (reading || (desk.classList.contains('busy') && !loaded)) return
+  if (loaded) eject()
+  if (item !== film) selectFilm(item)
+  for (const d of disks) d.classList.remove('selected')
+  if (location.protocol === 'https:' || location.protocol === 'http:') {
+    const url = new URL(location.href)
+    url.searchParams.set('disk', film.id)
+    history.replaceState(null, '', url)
+  }
   sound.unlock()
   desk.classList.add('busy')
   disk.disabled = slot.disabled = true
@@ -181,7 +226,7 @@ async function insert() {
     await ready
     if (!cpu) await readDisk()
     const target = midpoint(slot),
-      origin = midpoint($('dock'))
+      origin = midpoint(disk.parentElement)
     const ratio = (target.width * 0.87) / origin.width
     const align = (t) => offset(target.x - origin.x, target.y - origin.y + t * origin.width * ratio)
     // The leading edge meets the drive, then the shutter slides behind it.
@@ -223,39 +268,41 @@ async function insert() {
   }
 }
 
-disk.onpointerdown = (e) => {
-  if (e.button !== 0 || drag || loaded) return
-  sound.unlock()
-  disk.setPointerCapture(e.pointerId)
-  drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false }
-}
-disk.onpointermove = (e) => {
-  if (drag?.id !== e.pointerId) return
-  const dx = e.clientX - drag.x,
-    dy = e.clientY - drag.y
-  if (!drag.moved && Math.hypot(dx, dy) < 6) return
-  drag.moved = true
-  desk.classList.add('drag')
-  disk.style.transform = offset(dx, dy)
-  const b = midpoint(disk),
-    t = midpoint(slot)
-  const near =
-    Math.abs(t.x - b.x) < t.width * 0.77 && Math.abs(t.y - b.y) < Math.max(t.height, b.height * 0.52)
-  desk.classList.toggle('over', near)
-}
-function drop(e) {
-  if (drag?.id !== e.pointerId) return
-  const valid = e.type === 'pointerup' && (!drag.moved || desk.classList.contains('over'))
-  drag = null
-  desk.classList.remove('drag', 'over')
-  if (valid) insert()
-  else disk.style.transform = ''
-}
-disk.onpointerup = disk.onpointercancel = disk.onlostpointercapture = drop
-disk.onclick = (e) => {
-  if (!e.detail) insert()
-}
-slot.onclick = insert
+disks.forEach((disk, i) => {
+  disk.onpointerdown = (e) => {
+    if (e.button !== 0 || drag || reading || (desk.classList.contains('busy') && !loaded)) return
+    sound.unlock()
+    disk.setPointerCapture(e.pointerId)
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false }
+  }
+  disk.onpointermove = (e) => {
+    if (drag?.id !== e.pointerId) return
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return
+    drag.moved = true
+    desk.classList.add('drag')
+    disk.style.transform = offset(dx, dy)
+    const b = midpoint(disk),
+      t = midpoint(slot)
+    const near =
+      Math.abs(t.x - b.x) < t.width * 0.77 && Math.abs(t.y - b.y) < Math.max(t.height, b.height * 0.52)
+    desk.classList.toggle('over', near)
+  }
+  function drop(e) {
+    if (drag?.id !== e.pointerId) return
+    const valid = e.type === 'pointerup' && (!drag.moved || desk.classList.contains('over'))
+    drag = null
+    desk.classList.remove('drag', 'over')
+    if (valid) insert(catalog[i])
+    else disk.style.transform = ''
+  }
+  disk.onpointerup = disk.onpointercancel = disk.onlostpointercapture = drop
+  disk.onclick = (e) => {
+    if (!e.detail) insert(catalog[i])
+  }
+})
+slot.onclick = () => insert()
 $('eject').onclick = eject
 $('zoom').onclick = zoom
 crt.onclick = zoom

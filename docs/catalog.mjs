@@ -8,4 +8,12 @@ export const catalog = [
     description:
       'A walk in the woods becomes a question about consciousness. If we teach machines to see, could the universe one day look back through them?',
   },
+  {
+    id: 'abyss',
+    title: 'Abyss',
+    fps: 32,
+    ticks: 2048,
+    description:
+      'A survey craft sends three notes into the dark. Follow their echo through a school of fish, a luminous jellyfish and a canyon of sound.',
+  },
 ]

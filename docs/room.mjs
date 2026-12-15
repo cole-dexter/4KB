@@ -250,6 +250,16 @@ export function createRoom({
       'A fourth direction',
       'A cube casts a flat shadow. A tesseract casts a three-dimensional one. Watch the two cubes in Ascension trade places as the shape rotates through a direction we cannot point to.',
     ],
+    [
+      'Studio notes · 04',
+      'Three notes',
+      'A, E, C. At the surface, the first note vibrates 440 times a second. In the dark, the same call comes back at half the frequency. The shape of the tune survives the descent.',
+    ],
+    [
+      'Studio notes · 05',
+      'A whale in 192 bytes',
+      'Each slice of the whale is two numbers, one for her back and one for her belly. A wave runs along those 96 pairs. It barely moves her head, but by the time it reaches her tail the whole fluke is swimming.',
+    ],
   ]
   function read(n) {
     page = (n + pages.length) % pages.length
@@ -270,7 +280,7 @@ export function createRoom({
   get('nextPage').onclick = () => read(page + 1)
   object('books', 290, 542, 232, 129, 'Read by lamplight', (_, y) => open(y > 0.54 ? 1 : 0))
   object('shelf', 1432, 244, 235, 215, 'Open studio notes', (x) =>
-    open(2 + Math.min(2, Math.floor(x * 3))),
+    open(2 + Math.min(pages.length - 3, Math.floor(x * (pages.length - 2)))),
   )
   const tau = Math.PI * 2
   function box(c, color, x, y, w, h) {
