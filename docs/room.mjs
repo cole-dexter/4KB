@@ -459,42 +459,22 @@ export function createRoom({
       if (h > 9 && Math.sin(i * 13 + t * 0.42) > -0.7) box(c, '#ffbd65', x + 4, 490 - h, 4, 3)
     }
   }
+  // Clip every weather layer to the glass, following the foreground lamp
+  // from the sill up to the elbow, around the shade and back to the blinds.
+  const windowGlass = new Path2D(
+    'M54 25 H546 V484 H109 L61 360 L66 343 L195 169 ' +
+    'L201 150 L210 146 L228 180 L207 205 L193 242 L191 310 ' +
+    'L202 330 L285 326 L391 286 L433 260 L452 224 L430 188 ' +
+    'L377 158 L315 136 L299 99 L277 68 L253 53 L231 53 ' +
+    'L208 65 L191 93 L184 130 L164 145 L54 284 Z ' +
+    // Leave the view visible through the gaps in both pairs of rails.
+    'M54 326 L172 174 H164 L54 307 Z ' +
+    'M54 397 L85 484 H79 L54 411 Z',
+  )
   function landscape(t) {
     const c = left
     c.save()
-    c.beginPath()
-    c.moveTo(54, 25)
-    for (const [x, y] of [
-      [546, 25],
-      [546, 484],
-      [55, 484],
-      [55, 375],
-      [13, 358],
-      [14, 320],
-      [51, 290],
-      [120, 207],
-      [195, 91],
-      [224, 55],
-      [274, 56],
-      [313, 102],
-      [308, 137],
-      [377, 158],
-      [430, 188],
-      [452, 224],
-      [433, 260],
-      [391, 286],
-      [285, 326],
-      [202, 330],
-      [190, 308],
-      [191, 229],
-      [207, 191],
-      [233, 166],
-      [205, 123],
-      [65, 310],
-      [54, 300],
-    ])
-      c.lineTo(x, y)
-    c.clip('evenodd')
+    c.clip(windowGlass)
     bay(t)
     if (weather) {
       box(c, weather === 2 ? '#111344c9' : '#31355f95', 40, 0, 510, 332)
