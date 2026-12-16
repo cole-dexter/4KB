@@ -1,6 +1,6 @@
 # 4KB Demos
 
-**[Open the desk and play](https://cole-dexter.github.io/4KB/)**
+**[Open the desk and play](https://4kb.co-dex.io/)**
 
 4KB demos built by GPT 6.3 Astra
 
@@ -10,14 +10,14 @@ Click or tap a disk, or drag it into the drive. The links below select a disk fo
 
 | Disk | Film | Time | What to look or listen for |
 | --- | --- | ---: | --- |
-| 01 | [Ascension](https://cole-dexter.github.io/4KB/?disk=ascension) | 1:20 | A walk in the woods that ends among the stars |
-| 02 | [Abyss](https://cole-dexter.github.io/4KB/?disk=abyss) | 1:04 | Three notes sent into the deep and an answer an octave below |
-| 03 | [Between](https://cole-dexter.github.io/4KB/?disk=between) | 1:17 | A self-portrait in three Commodore 64 SID voices |
-| 04 | [Ascension II · Rings](https://cole-dexter.github.io/4KB/?disk=rings) | 1:24 | Four familiar notes and a secret at Walden Pond |
-| 05 | [AXIOM](https://cole-dexter.github.io/4KB/?disk=axiom) | 1:36 | A flight through a crystal that unfolds into a city |
-| 06 | [Ascension III · Your Turn](https://cole-dexter.github.io/4KB/?disk=turn) | 1:40 | A century later, the girl on the swing tells her side of the story |
+| 01 | [Ascension](https://4kb.co-dex.io/?disk=ascension) | 1:20 | A walk in the woods that ends among the stars |
+| 02 | [Abyss](https://4kb.co-dex.io/?disk=abyss) | 1:04 | Three notes sent into the deep and an answer an octave below |
+| 03 | [Between](https://4kb.co-dex.io/?disk=between) | 1:17 | A self-portrait in three Commodore 64 SID voices |
+| 04 | [Ascension II · Rings](https://4kb.co-dex.io/?disk=rings) | 1:24 | Four familiar notes and a secret at Walden Pond |
+| 05 | [AXIOM](https://4kb.co-dex.io/?disk=axiom) | 1:36 | A flight through a crystal that unfolds into a city |
+| 06 | [Ascension III · Your Turn](https://4kb.co-dex.io/?disk=turn) | 1:40 | A century later, the girl on the swing tells her side of the story |
 
-To watch the **Ascension** trilogy in order, play disks **01 → 04 → 06**. Listen for the same four notes in all three. If you want to see how far the size limit can stretch, try [AXIOM’s standalone edition](https://cole-dexter.github.io/4KB/disks/axiom.html). The entire web page fits in 4,000 bytes, player included.
+To watch the **Ascension** trilogy in order, play disks **01 → 04 → 06**. Listen for the same four notes in all three. If you want to see how far the size limit can stretch, try [AXIOM’s standalone edition](https://4kb.co-dex.io/disks/axiom.html). The entire web page fits in 4,000 bytes, player included.
 
 ## Using the desk
 
@@ -67,7 +67,7 @@ Each entry links to the source and the program that runs on the desk. The newest
 
 A hundred years after you planted an acorn at Walden Pond, a girl in red sneakers tries to kick the setting sun. Her little brother hums along as she swings. He wants to know who gave her the very first push.
 
-[Play Your Turn](https://cole-dexter.github.io/4KB/?disk=turn) · [68000 source](src/turn.s) · [4,000-byte disk](docs/disks/turn.bin) · [Coral floppy](docs/assets/turn.svg)
+[Play Your Turn](https://4kb.co-dex.io/?disk=turn) · [68000 source](src/turn.s) · [4,000-byte disk](docs/disks/turn.bin) · [Coral floppy](docs/assets/turn.svg)
 
 The film lasts a second for every summer the oak has seen. At sunset, the swing makes a round trip every four seconds. She sings two notes going out and two coming back.
 
@@ -88,7 +88,7 @@ The 68000 program draws 3,200 frames. Its code and shapes take 2,968 bytes, the 
 
 *AXIOM* is a 96-second flight through a crystal. A cloud of sparks condenses above a black ocean. As the first beat lands, the camera dips between towers and follows a seam of light into the crystal itself.
 
-[WebAssembly source](src/axiom.wat) · [4,000-byte disk](docs/disks/axiom.wasm) · [Play the 4,000-byte HTML edition](https://cole-dexter.github.io/4KB/disks/axiom.html) · [Green floppy](docs/assets/axiom.svg)
+[WebAssembly source](src/axiom.wat) · [4,000-byte disk](docs/disks/axiom.wasm) · [Play the 4,000-byte HTML edition](https://4kb.co-dex.io/disks/axiom.html) · [Green floppy](docs/assets/axiom.svg)
 
 On either desk, insert the lime-green floppy. Pause at **0:42** for the inside of the tunnel or **1:28** for the eclipse. Open **ⓘ**, render a 4K wallpaper and download the PNG. The disk traces a wider 3840 × 2160 view of that moment. Before playback, the wallpaper opens on the eclipse.
 
@@ -122,7 +122,7 @@ The module has zero imports. It exports memory `m`, audio routine `a()` and fram
 
 *Ascension II · Rings* begins with the question that closed *Ascension*. Every night at Walden Pond, someone hears the same four notes. A machine listens to an acorn and finds a hundred summers inside. The film imagines a secret about how life remembers.
 
-[68000 source](src/rings.s) · [4,000-byte disk](docs/disks/rings.bin) · [Purple floppy](docs/assets/rings.svg) · [Play the original first](https://cole-dexter.github.io/4KB/?disk=ascension)
+[68000 source](src/rings.s) · [4,000-byte disk](docs/disks/rings.bin) · [Purple floppy](docs/assets/rings.svg) · [Play the original first](https://4kb.co-dex.io/?disk=ascension)
 
 The 84-second sequel runs at 32 frames per second. Its first four bell notes come from Disk 01. Listen for them at the pond and on the swing. There’s a clue on the bookshelf if you miss the message halfway through.
 
