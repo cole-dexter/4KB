@@ -2,9 +2,7 @@
 
 **[Open the desk and play](https://cole-dexter.github.io/4KB/)**
 
-How much of a story can you tell in 4,000 bytes, music included? I started this personal project with ChatGPT to find out. I wanted each little film to feel like a floppy you might find on a desk in the 1980s. I’m from San Francisco, so I gave that desk a view of the Golden Gate.
-
-Anyone is welcome to watch, download and run the demos. All you need is a modern browser. The programs generate the pictures and music as you watch. Each one is exactly **4,000 bytes**, with the room and emulators counted separately.
+4KB demos built by GPT 6.3 Astra
 
 ## Pick a floppy
 
