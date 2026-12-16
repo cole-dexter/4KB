@@ -84,7 +84,7 @@ function selectFilm(item) {
   seek.max = film.ticks - 1
   cpu = undefined
   $('details').textContent = 'Reading disk…'
-  document.title = '4KB Demos — ' + film.title
+  document.title = '4KB — ' + film.title
   $('number').textContent = 'DISK ' + String(catalog.indexOf(item) + 1).padStart(2, '0')
   $('title').textContent = film.title
   $('description').textContent = film.description
@@ -143,7 +143,7 @@ function showTime(seconds) {
   seek.setAttribute('aria-valuetext', text)
 }
 const paint = () => monitor.paint(ctx, img)
-label($('logo'), '4KB DEMOS', 2)
+label($('logo'), '4KB', 2)
 label($('instruction'), matchMedia('(pointer:coarse)').matches ? 'TAP TO PLAY' : 'DRAG TO SLOT', 1)
 selectFilm(catalog.find((item) => item.id === query.get('disk')) ?? catalog[0])
 if (query.has('disk')) disk.classList.add('selected')

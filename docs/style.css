@@ -265,7 +265,7 @@ h1 i {
   margin-left: 0.13em;
 }
 #logo {
-  width: clamp(133px, 12.5vw, 230px);
+  width: clamp(44px, 4.125vw, 76px);
 }
 nav,
 #transport {
@@ -471,7 +471,7 @@ h2 {
     gap: 9px;
   }
   #logo {
-    width: 110px;
+    width: 36px;
   }
   h1 i {
     width: 23px;
@@ -479,7 +479,7 @@ h2 {
 }
 @media (max-height: 550px) {
   #logo {
-    width: 105px;
+    width: 35px;
   }
   h1 {
     gap: 10px;
@@ -721,7 +721,7 @@ h2 {
 
 @media (max-width: 350px), (max-height: 360px) {
   #logo {
-    width: 86px;
+    width: 29px;
   }
   h1 {
     gap: 7px;
@@ -748,7 +748,7 @@ h2 {
 }
 @media (min-width: 2000px) and (min-height: 1200px) {
   #logo {
-    width: min(17dvh, 360px);
+    width: min(5.6dvh, 119px);
   }
   #roomTip {
     font-size: 1.35vmin;
@@ -1020,16 +1020,6 @@ html[data-machine='mac'] body::before {
   opacity: 0;
   cursor: pointer;
   font-size: 16px;
-}
-@media (max-width: 405px) {
-  #logo {
-    width: min(100px, 100vw - 285px);
-  }
-}
-@media (max-width: 355px) {
-  #logo {
-    display: none;
-  }
 }
 @media (min-aspect-ratio: 8/5) and (max-height: 520px) {
   body:has(.zoom) #machine {

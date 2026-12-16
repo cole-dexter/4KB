@@ -1,4 +1,4 @@
-# 4KB Demos
+# 4KB
 
 **[Open the desk and play](https://4kb.co-dex.io/)**
 
