@@ -11,7 +11,7 @@
   --available: calc(100vw - 2 * var(--edge));
   --stage: min(var(--available), 208dvh);
   --side: calc(var(--stage) * 0.5 - var(--s) * 0.164);
-  --disk-size: clamp(49px, calc(var(--side) * 0.143), 15dvh);
+  --disk-size: clamp(49px, calc(var(--side) * 0.122), 15dvh);
   --button: clamp(44px, 3.25vmin + 10px, 80px);
   --gap: clamp(8px, 2vmin, 46px);
   --top-bar: calc(var(--top) + var(--gap) + var(--button));
@@ -428,7 +428,9 @@ h2 {
     display: none;
   }
 }
-@media not all and (min-aspect-ratio: 6/5) {
+/* A short landscape screen also needs the tray when four 46px disks
+   and their gaps would cover the drive at the right of the machine. */
+@media not all and (min-aspect-ratio: 6/5), (max-width: calc(440px + 47vh)) {
   :root {
     --tray: clamp(72px, 18dvh, 260px);
     --space: calc(100dvh - var(--top-bar) - var(--bottom) - var(--tray));
@@ -444,7 +446,7 @@ h2 {
     background: linear-gradient(#19162c, #282039);
   }
   #dock {
-    --disk-size: max(46px, min(var(--available) * 0.145, var(--tray) * 0.62));
+    --disk-size: max(44px, min(var(--available) * 0.124, var(--tray) * 0.62));
     top: calc(100% - var(--bottom) - var(--tray) * 0.406);
     left: 50%;
     right: auto;
@@ -848,41 +850,69 @@ html[data-machine='mac'] body::before {
 }
 
 /* Two rows leave the drive on the left and the mouse below the disks. */
-@media (min-aspect-ratio: 6/5) and (max-width: 1120px),
-  (min-aspect-ratio: 6/5) and (max-aspect-ratio: 3/2) and (max-width: 1320px) {
-  #dock {
-    --disk-size: clamp(46px, min(calc(var(--side) * 0.265), 12.5dvh), 91px);
-    --rack-gap: calc(var(--disk-size) * 0.12);
-    top: calc(78% - var(--disk-size) * 1.1);
+@media (min-aspect-ratio: 6/5) and (width > calc(440px + 47vh)) {
+  @media (max-width: 1200px), (max-aspect-ratio: 3/2) and (max-width: 1500px) {
+    #dock {
+      --disk-size: clamp(46px, min(calc(var(--side) * 0.213), 12.5dvh), 91px);
+      --rack-gap: calc(var(--disk-size) * 0.12);
+      top: calc(78% - var(--disk-size) * 1.1);
+    }
+    #disks {
+      grid-template-rows: repeat(2, var(--disk-size));
+      grid-template-columns: repeat(4, var(--disk-size));
+      grid-auto-flow: row;
+      gap: var(--rack-gap);
+    }
+    #disks .pocket:nth-child(5) {
+      grid-column: 2;
+    }
+    #hint {
+      bottom: 107%;
+    }
+    #disks::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border: 2px solid #341529;
+      background: linear-gradient(#451e29, #25152a 46%, #dd8549 47%, #913424 50%, #301926 51%, #642530);
+      box-shadow: inset 2px 2px #9a4d36, 2px 3px 0 #190f20b0;
+    }
   }
-  #disks {
-    grid-template-rows: repeat(2, var(--disk-size));
-    grid-template-columns: repeat(3, var(--disk-size));
-    grid-auto-flow: row;
-    gap: var(--rack-gap);
+  @media (max-height: 580px) {
+    #plant {
+      top: calc(var(--top) + var(--gap) + var(--button)) !important;
+    }
   }
-  #hint {
-    bottom: 107%;
-  }
-  #disks::before {
-    content: '';
-    position: absolute;
-    inset: -4px;
-    border: 2px solid #341529;
-    background: linear-gradient(#451e29, #25152a 46%, #dd8549 47%, #913424 50%, #301926 51%, #642530);
-    box-shadow: inset 2px 2px #9a4d36, 2px 3px 0 #190f20b0;
+  @media (max-width: 1120px) and (max-height: 365px) {
+    #dock {
+      --disk-size: 44px;
+      --rack-gap: 3px;
+      top: calc(79% - 49px);
+      right: 7px;
+    }
   }
 }
-@media (min-aspect-ratio: 6/5) and (max-width: 1120px) and (max-height: 365px) {
-  #dock {
-    --disk-size: 44px;
-    --rack-gap: 3px;
-    top: calc(79% - 49px);
-    right: 7px;
+@media (max-width: 360px) {
+  #disks {
+    gap: clamp(0px, (var(--available) - 316px) / 6, 4px);
   }
+}
+/* A tilted label must not shrink a 44px touch target. */
+@media (max-width: 372px), (max-height: 410px) {
   #disks .floppy {
     transform: none;
   }
+}
+#company {
+  background-image: url(assets/company.svg);
+  transform: rotate(-4deg) scaleY(0.94);
+}
+#company .name {
+  width: 61%;
+  top: 46%;
+}
+#company:is(:hover, :focus-visible) {
+  transform: translateY(-5%) rotate(2deg);
 }
 #turn {
   background-image: url(assets/turn.svg);
@@ -1139,6 +1169,27 @@ html[data-machine='c64'] body::before {
     inset 3px 3px #ffa792;
 }
 
+[data-machine='c64'] #disks #company {
+  background-color: #ffcb45;
+  box-shadow:
+    inset 0 0 0 2px #3a2027,
+    inset 3px 3px #fff39d;
+}
+[data-machine='c64'] #disks #company .name {
+  width: 54%;
+  top: 8%;
+}
+[data-machine='c64'] #disks #company::before {
+  content: '';
+  position: absolute;
+  top: 20%;
+  right: 14%;
+  width: 8%;
+  height: 7%;
+  background: #bb363c;
+  clip-path: polygon(0 20%, 20% 0, 50% 20%, 80% 0, 100% 20%, 100% 50%, 50% 100%, 0 50%);
+}
+
 /* A letter slips out of the foliage and catches on the Saturn print. */
 #envelope {
   min-width: 44px;
@@ -1180,11 +1231,10 @@ html[data-machine='c64'] body::before {
 }
 @media (max-height: 580px) and (min-aspect-ratio: 6/5) {
   #plant {
-    top: calc(var(--top) + var(--gap) + var(--button)) !important;
     min-height: 44px;
   }
 }
-@media (max-width: 567px) and (min-aspect-ratio: 6/5) {
+@media (max-width: 567px) and (width > calc(440px + 47vh)) {
   #envelope {
     transform: translate(-5%, min(0px, 39dvh - 146px));
   }
@@ -1409,6 +1459,16 @@ html[data-machine='c64'] body::before {
   }
   #letter footer {
     padding: 0;
+  }
+}
+
+@media (max-width: 459px) and (min-aspect-ratio: 6/5) {
+  #letter {
+    font-size: 15px;
+    line-height: 1.18;
+  }
+  #letter p {
+    margin-top: 0.32em;
   }
 }
 

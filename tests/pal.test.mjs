@@ -8,36 +8,38 @@ const film = catalog.find((item) => item.id === 'between')
 const program = readFileSync('docs/disks/between.prg')
 const module = await WebAssembly.compile(readFileSync('docs/pal.wasm'))
 
-test('A real CBM load address, BASIC SYS line, and a matching 1541 disk', () => {
-  assert.equal(program.length, 4000)
-  assert.equal(program.readUInt16LE(), 0x801)
-  assert.equal(program[6], 0x9e)
-  assert.equal(program.toString('ascii', 7, 11), '2061')
-  assert.equal(program[14], 0x78) // SEI
-  assert.throws(() => new PalC64(module, program.subarray(2), film))
-  const disk = readFileSync('docs/disks/between.d64')
-  assert.equal(disk.length, 174848)
-  const dir = disk.subarray((17 * 21 + 1) * 256)
-  assert.equal(dir[2], 0x82)
-  assert.equal(dir.toString('ascii', 5, 12), 'BETWEEN')
-  let track = dir[3],
-    sector = dir[4]
-  const chunks = []
-  while (track) {
-    assert.equal(track, 1)
-    assert.ok(sector < 21 && chunks.length < 17)
-    const block = disk.subarray(sector * 256, (sector + 1) * 256)
-    track = block[0]
-    sector = block[1]
-    chunks.push(block.subarray(2, track ? 256 : sector + 1))
-  }
-  assert.equal(chunks.length, dir.readUInt16LE(30))
-  assert.deepEqual(Buffer.concat(chunks), program)
-  const sid = readFileSync('docs/disks/between.sid')
-  assert.equal(sid.toString('ascii', 0, 4), 'PSID')
-  assert.equal(sid.readUInt16BE(6), 124)
-  assert.ok(program.includes(sid.subarray(-512))) // shared music data + sine table
-})
+for (const name of ['between', 'company'])
+  test(name + ' has a BASIC SYS line and a matching 1541 disk', () => {
+    const program = readFileSync('docs/disks/' + name + '.prg')
+    assert.equal(program.length, 4000)
+    assert.equal(program.readUInt16LE(), 0x801)
+    assert.equal(program[6], 0x9e)
+    assert.equal(program.toString('ascii', 7, 11), '2061')
+    assert.equal(program[14], 0x78) // SEI
+    assert.throws(() => new PalC64(module, program.subarray(2), film))
+    const disk = readFileSync('docs/disks/' + name + '.d64')
+    assert.equal(disk.length, 174848)
+    const dir = disk.subarray((17 * 21 + 1) * 256)
+    assert.equal(dir[2], 0x82)
+    assert.equal(dir.toString('ascii', 5, 12), name.toUpperCase())
+    let track = dir[3],
+      sector = dir[4]
+    const chunks = []
+    while (track) {
+      assert.equal(track, 1)
+      assert.ok(sector < 21 && chunks.length < 17)
+      const block = disk.subarray(sector * 256, (sector + 1) * 256)
+      track = block[0]
+      sector = block[1]
+      chunks.push(block.subarray(2, track ? 256 : sector + 1))
+    }
+    assert.equal(chunks.length, dir.readUInt16LE(30))
+    assert.deepEqual(Buffer.concat(chunks), program)
+    const sid = readFileSync('docs/disks/' + name + '.sid')
+    assert.equal(sid.toString('ascii', 0, 4), 'PSID')
+    assert.equal(sid.readUInt16BE(6), 124)
+    if (name === 'between') assert.ok(program.includes(sid.subarray(-512))) // shared music data + sine table
+  })
 
 test('All ten passages run on the 6510 with VIC output and SID audio. Seeking restores both.', async () => {
   const cpu = new PalC64(module, program, film)

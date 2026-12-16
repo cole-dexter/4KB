@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" shape-rendering="crispEdges">
+  <title>Company, disk 07</title>
+  <path fill="#24162c" d="M2 0H92L100 8V98H98V100H2V98H0V2H2Z"/>
+  <path fill="#ffcb45" d="M2 2H91L98 9V96H2Z"/>
+  <path fill="#fff39d" d="M2 2H91V4H4V96H2Z"/>
+  <path fill="#b65e2b" d="M4 94H98V98H4ZM15 2H80V33H15Z"/>
+  <path fill="#ec932d" d="M16 3H27V32H16Z"/>
+  <path fill="#c2b9c7" d="M27 2H79V31H27Z"/>
+  <path fill="#fff5d9" d="M27 2H79V4H29V30H27Z"/>
+  <path fill="#72566c" d="M29 30H77V4H79V31H29Z"/>
+  <path fill="#211630" d="M60 6H73V28H60ZM10 37H90V98H10ZM4 85H9V92H4ZM91 85H96V92H91Z"/>
+  <path fill="#fff6d7" d="M12 39H88V95H12Z"/>
+  <path fill="#da9c68" d="M15 61H85V62H15Z"/>
+  <path fill="#41276c" d="M12 79H56V65H88V96H12Z"/>
+  <path fill="#29194e" d="M12 79H49L58 65H65L51 88H12Z"/>
+  <path fill="#fd7951" d="M65 70H80V73H83V77H86V84H83V88H61V84H58V77H61V73H65Z"/>
+  <path fill="#ffda67" d="M60 79H84V86H60ZM63 76H81V79H63Z"/>
+  <path fill="#ffe8ad" d="M63 89H81V90H63ZM69 92H78V93H69Z"/>
+  <path fill="#19172f" d="M63 65H65V81H63ZM79 65H81V81H79ZM61 81H67V84H61ZM77 81H83V84H77Z"/>
+  <path fill="#68cfeb" d="M18 83H22V87H18ZM28 88H32V92H28Z"/>
+  <path fill="#fff2a9" d="M38 81H42V85H38ZM48 76H52V80H48Z"/>
+</svg>

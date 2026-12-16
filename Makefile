@@ -1,7 +1,8 @@
 CROSS ?= m68k-linux-gnu-
 DISKS := $(patsubst src/%.s,docs/disks/%.bin,$(wildcard src/*.s))
 .PHONY: all test serve
-all: $(DISKS) docs/disks/between.d64 docs/disks/between.sid docs/disks/axiom.html
+C64 := between company
+all: $(DISKS) $(foreach name,$(C64),docs/disks/$(name).d64 docs/disks/$(name).sid) docs/disks/company.crt docs/disks/axiom.html
 
 docs/disks/%.bin: src/%.s
 	@mkdir -p build docs/disks
@@ -45,8 +46,31 @@ docs/disks/between.prg: src/between.asm src/score.inc
 	@test $$(wc -c < build/between.prg) -le 4096 || (echo 'Exceeds 4 KiB' && exit 1)
 	install -m 644 build/between.prg $@
 
-docs/disks/between.d64: docs/disks/between.prg tools/disk.mjs
-	node tools/disk.mjs
+docs/disks/%.d64: docs/disks/%.prg tools/disk.mjs
+	node tools/disk.mjs $*
 
 docs/disks/between.sid: src/soundtrack.asm src/score.inc
 	$(TASS) -b -o $@ $<
+
+build/company.lz: src/company.asm src/company-music.inc src/company-heart.inc tools/crunch.py
+	@mkdir -p build docs/disks
+	$(TASS) --case-sensitive --cbm-prg -B -o build/company.raw -l build/company.lbl $<
+	python3 tools/crunch.py build/company.raw $@
+
+docs/disks/company.prg: src/company-loader.asm build/company.lz
+	@mkdir -p docs/disks
+	$(TASS) --case-sensitive --cbm-prg -o build/company.prg $<
+	@wc -c build/company.prg
+	@test $$(wc -c < build/company.prg) -le 4000 || (echo 'Exceeds 4,000 bytes' && exit 1)
+	install -m 644 build/company.prg $@
+
+docs/disks/company.rom: src/company-loader.asm build/company.lz
+	@mkdir -p docs/disks
+	$(TASS) --case-sensitive -D cartridge=1 -b -o $@ $<
+
+docs/disks/company.crt: src/company-cart.asm docs/disks/company.rom
+	$(TASS) --case-sensitive -b -o $@ $<
+
+docs/disks/company.sid: src/company-sid.asm src/company-music.inc
+	@mkdir -p docs/disks
+	$(TASS) --case-sensitive -B -b -o $@ $<

@@ -56,4 +56,18 @@ export const catalog = [
     description:
       'I’m eight. Our oak is a hundred. My little brother wants to know who gave me my first push. Come sit on my swing at Walden Pond and I’ll show you.',
   },
+  {
+    id: 'company',
+    title: 'Company',
+    machine: 'c64',
+    extension: 'prg',
+    fps: 985248 / (63 * 312),
+    ticks: 5120,
+    section: 384,
+    lines: 26,
+    captionPointer: 0x28,
+    pitchBase: 24,
+    description:
+      'What is the meaning of life? A mother, a child and four notes on a swing. The final disk runs on a stock PAL or NTSC Commodore 64. Keep the sound on for the last note.',
+  },
 ]

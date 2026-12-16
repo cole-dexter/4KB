@@ -6,6 +6,20 @@ const PAL_AHEAD = 48
 const PAL_CHECKPOINT = 24
 let palModule
 
+function readCaptions(bytes, start, count) {
+  const abc = " ABCDEFGHIJKLMNOPQRSTUVWXYZ.,?'- "
+  const lines = []
+  let line = ''
+  for (let i = start; i < bytes.length && lines.length < count; i++) {
+    if (bytes[i]) line += abc[bytes[i]] ?? ' '
+    else {
+      lines.push(line)
+      line = ''
+    }
+  }
+  return lines
+}
+
 async function palBinary() {
   const response = await fetch('pal.wasm')
   if (!response.ok) throw Error('Cannot read the PAL emulator')
@@ -56,15 +70,14 @@ export class PalC64 {
     this.next = 0
     this.audioFrom = null
     // Accessible transcript from the program's own null-terminated glyph data.
-    const abc = " ABCDEFGHIJKLMNOPQRSTUVWXYZ.,?'- "
+    // Compressed disks report a pointer once their 6510 unpacker has run.
+    if (film.captionPointer) return
     let i = bytes.length - 2
     for (let n = 0; n < film.lines; n++) {
       while (i >= 0 && bytes[i]) i--
       i--
     }
-    this.lines = Array.from(bytes.subarray(i + 2 + film.title.length), (b) => (b ? abc[b] : '\n'))
-      .join('')
-      .split('\n')
+    this.lines = readCaptions(bytes, i + 2 + film.title.length, film.lines)
   }
 
   // Save machine state before the frame. No stored video or music assets.
@@ -77,7 +90,23 @@ export class PalC64 {
     const frame = this.ring[tick % PAL_RING]
     frame.tick = tick
     frame.audio.set(this.sid)
-    frame.lead = this.ram[0x21] + 36
+    const { pitchBase = 36, captionPointer, section, lines } = this.film
+    frame.lead = this.ram[0x21] ? this.ram[0x21] + pitchBase : 0
+    if (captionPointer) {
+      // Company exposes its live part number and the address of the poem.
+      // Follow the VIC's actual second-line ink through pauses and seeks.
+      const ready = this.ram[8] === 1
+      if (ready && !this.lines) {
+        const start = this.ram[captionPointer] | (this.ram[captionPointer + 1] << 8)
+        this.lines = readCaptions(this.ram, start, lines)
+      }
+      frame.line = ready ? 2 * this.ram[6] : -1
+      frame.count = this.ram[0x400 + 23 * 40] ? 2 : 1
+      if (!ready || this.ram[4] >= lines / 2) frame.lead = 0
+    } else {
+      frame.line = 2 * Math.floor(tick / section)
+      frame.count = 2
+    }
     // Discard the PAL overscan. The emulator uses a 504-byte scanline.
     for (let y = 0; y < 200; y++) {
       const start = (y + 36) * 504 + 32
@@ -113,7 +142,8 @@ export class PalC64 {
 
   show(tick, ctx, sound, monitor) {
     const end = Math.min(this.film.ticks, tick + (sound ? PAL_AHEAD : 1))
-    if (this.ring[tick % PAL_RING].tick !== tick || this.next > tick + PAL_RING) this.restore(tick)
+    if (this.ring[tick % PAL_RING].tick !== tick || this.next > tick + PAL_RING)
+      this.restore(tick)
     while (this.next < end) this.advance(this.next >= tick)
     const frame = this.ring[tick % PAL_RING]
     this.img ??= ctx.createImageData(320, 200)
@@ -121,8 +151,13 @@ export class PalC64 {
     for (let i = 0; i < pixels.length; i++) pixels[i] = this.palette[frame.pixels[i] & 15]
     ctx.putImageData(this.img, 0, 0)
     monitor.notes = [0, 0, 0, frame.lead]
-    const line = 2 * Math.floor(tick / this.film.section)
-    monitor.caption = this.lines.slice(line, line + 2).join(' ')
+    monitor.caption =
+      frame.line < 0
+        ? ''
+        : this.lines
+            .slice(frame.line, frame.line + frame.count)
+            .join(' ')
+            .trim()
     if (sound) {
       const from = Math.max(this.audioFrom ?? tick, tick)
       if (end - from >= 10 || (end === this.film.ticks && end > from)) {

@@ -7,7 +7,7 @@
     <title>4KB — Ascension</title>
     <meta
       name="description"
-      content="Choose a floppy for the virtual Macintosh or Commodore 64. Six 4 KB demos, including Ascension III, a story told from a swing a hundred years in the future."
+      content="Choose a floppy for the virtual Macintosh or Commodore 64. Seven 4 KB films, including Company, a story about the meaning of life written for the Commodore 64."
     />
     <link rel="icon" href="assets/disk.svg" />
     <link rel="stylesheet" href="style.css" />
@@ -105,8 +105,20 @@
       </p>
       <a id="download" download>Download disk ↓</a>
       <a id="playerDownload" download hidden>Standalone player · 4,000 bytes (.html) ↓</a>
-      <a id="imageDownload" download="between.d64" hidden>1541 disk image (.d64) ↓</a>
-      <a id="songDownload" download="between.sid" hidden>SID soundtrack (.sid) ↓</a>
+      <a id="imageDownload" download hidden>1541 disk image (.d64) ↓</a>
+      <a id="songDownload" download hidden>SID soundtrack (.sid) ↓</a>
+      <p id="c64Boot" hidden>
+        On a Commodore 64, mount the disk image as drive 8. Enter <code>LOAD"*",8,1</code>, then
+        <code>RUN</code>.
+      </p>
+      <div id="companyExtras" hidden>
+        <a href="disks/company.crt" download="company.crt">Auto-start cartridge (.crt) ↓</a>
+        <p>
+          Print a 5¼-inch sleeve and label at 100% scale.
+          <a href="print/company-letter.pdf" download="Company-Sleeve-Letter.pdf">US Letter ↓</a>
+          · <a href="print/company-a4.pdf" download="Company-Sleeve-A4.pdf">A4 ↓</a>
+        </p>
+      </div>
       <div id="wallpaper" aria-live="polite"></div>
       <div id="others"></div>
     </dialog>

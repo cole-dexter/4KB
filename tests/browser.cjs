@@ -155,7 +155,7 @@ async function run(browser) {
     [844, 390],
   ]) {
     await phone.setViewportSize({ width, height })
-    for (const selector of ['#disk', '#abyss', '#between', '#rings', '#axiom', '#turn', '#hint', '#slot', '#glass', 'nav']) {
+    for (const selector of ['#disk', '#abyss', '#between', '#rings', '#axiom', '#turn', '#company', '#hint', '#slot', '#glass', 'nav']) {
       const b = await phone.locator(selector).boundingBox()
       assert.ok(
         b.x >= 0 && b.y >= 0 && b.x + b.width <= width && b.y + b.height <= height,

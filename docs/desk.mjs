@@ -94,8 +94,12 @@ function selectFilm(item) {
   $('playerDownload').hidden = film.machine !== 'wasm'
   $('playerDownload').href = film.player ?? 'disks/' + film.id + '.html'
   $('playerDownload').download = film.id + '.html'
+  $('c64Boot').hidden = film.machine !== 'c64'
+  $('companyExtras').hidden = film.id !== 'company'
   $('songDownload').hidden = film.machine !== 'c64'
   $('songDownload').href = film.song ?? 'disks/' + film.id + '.sid'
+  $('songDownload').download = film.id + '.sid'
+  $('imageDownload').download = film.id + '.d64'
   $('imageDownload').hidden = film.machine !== 'c64'
   $('imageDownload').href = film.image ?? 'disks/' + film.id + '.d64'
   $('others').replaceChildren()

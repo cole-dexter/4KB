@@ -14,7 +14,11 @@ const sizes = [
   [932, 430],
   [375, 520],
   [320, 480],
+  [384, 320],
   [480, 320],
+  [540, 450],
+  [640, 420],
+  [640, 430],
   [640, 520],
   [935, 775],
   [936, 780],
@@ -76,6 +80,17 @@ async function run(browser) {
   for (const size of sizes) {
     await resize(size)
     await check('nav button,#computer,.floppy,#hint,#glass,#slot,#pan button,h1')
+    // All seven disks should leave the entire drive clear for a drop.
+    const blocked = await page.locator('#slot').evaluate((drive) => {
+      const slot = drive.getBoundingClientRect()
+      return [...document.querySelectorAll('.floppy')].some((disk) => {
+        const r = disk.getBoundingClientRect()
+        return (
+          r.left < slot.right && r.right > slot.left && r.top < slot.bottom && r.bottom > slot.top
+        )
+      })
+    })
+    if (blocked) errors.push([size, 'a disk overlaps the drive'])
     if (process.env.CAPTURES && [320, 844, 768, 800, 5120].includes(size[0]))
       await page.screenshot({ path: '/tmp/idle' + size[0] + '.png' })
   }
