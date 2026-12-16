@@ -47,4 +47,13 @@ export const catalog = [
     description:
       'An eclipse hangs over a black ocean. One crystal unfolds into a city. Fly through its walls on a wave of stereo synths. Every shape, reflection and sound comes from 4,000 bytes of WebAssembly.',
   },
+  {
+    id: 'turn',
+    title: 'Ascension III · Your Turn',
+    label: 'Your Turn',
+    fps: 32,
+    ticks: 3200,
+    description:
+      'I’m eight. Our oak is a hundred. My little brother wants to know who gave me my first push. Come sit on my swing at Walden Pond and I’ll show you.',
+  },
 ]

@@ -312,6 +312,11 @@ export function createRoom({
       'A city in a crystal',
       'At 0:42 in AXIOM, pause inside the tunnel. Trace one bright corner with your eye. See it again, smaller, around the bend? The whole city comes from folding space three times. The same wave that moves the water plays the bells.',
     ],
+    [
+      'Studio notes · 11',
+      'Four swallows',
+      'Look just above my red shoes in Your Turn. The swallows fly the tune I sing. At night those notes turn into stars. Find my letter under Saturn and tap the 0:42 postmark to play them.',
+    ],
   ]
   function read(n) {
     page = (n + pages.length) % pages.length

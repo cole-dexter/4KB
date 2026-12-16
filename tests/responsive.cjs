@@ -23,7 +23,11 @@ const sizes = [
   [820, 1180],
   [1024, 1366],
   [1024, 768],
+  [1120, 650],
+  [1121, 650],
   [1180, 820],
+  [1320, 1100],
+  [1321, 1100],
   [1366, 1024],
   [800, 600],
   [1024, 600],
@@ -85,9 +89,21 @@ async function run(browser) {
     await check('#envelope,#poster')
     await page.tap('#envelope')
     await page.waitForSelector('#reply:not(:empty)')
-    await check('#letter,#letter form button,#swing,#reply')
+    await check('#letter,#letter form button,#swing,#reply,#postmark')
     const overflow = await page.locator('#letter').evaluate((d) => d.scrollWidth > d.clientWidth)
     if (overflow) errors.push([size, 'letter overflows horizontally'])
+    await page.tap('#postmark')
+    await page.waitForSelector('#chart button')
+    await check('#letter,#letter form button,#chart button,#letterBack')
+    const overlap = await page
+      .locator('#postscript p')
+      .first()
+      .evaluate(
+        (p) =>
+          p.getBoundingClientRect().top <
+          document.querySelector('#letter form button').getBoundingClientRect().bottom,
+      )
+    if (overlap) errors.push([size, 'close button overlaps instructions'])
     await page.tap('#letter form button')
     if (pan) await page.tap('#pan button:first-child')
   }

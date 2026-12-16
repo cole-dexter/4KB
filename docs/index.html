@@ -7,7 +7,7 @@
     <title>4KB Demos — Ascension</title>
     <meta
       name="description"
-      content="Choose a floppy for the virtual Macintosh or Commodore 64. Five 4 KB assembly demos, including AXIOM, a flight through a crystal city with a stereo synth score."
+      content="Choose a floppy for the virtual Macintosh or Commodore 64. Six 4 KB demos, including Ascension III, a story told from a swing a hundred years in the future."
     />
     <link rel="icon" href="assets/disk.svg" />
     <link rel="stylesheet" href="style.css" />
@@ -121,7 +121,7 @@
     </dialog>
     <dialog id="letter" aria-labelledby="address">
       <form method="dialog"><button aria-label="Close letter">×</button></form>
-      <div class="paper">
+      <div id="letterFront" class="paper">
         <div class="picture">
           <small>Walden Pond <span>100 summers later</span></small>
           <button
@@ -149,7 +149,27 @@
           <footer>
             <h2 id="reply" aria-live="polite"></h2>
             <p>— The girl on the swing</p>
+            <button
+              id="postmark"
+              title="Turn the letter over"
+              aria-label="Turn the letter over"
+              disabled
+            ></button>
           </footer>
+          <p id="turnError" role="alert" hidden>Couldn’t read Disk 06. Tap the postmark to retry.</p>
+        </div>
+      </div>
+      <div id="postscript" class="paper" hidden>
+        <div>
+          <small id="psTitle">P.S. · Your turn</small>
+          <p>I drew our song for you. Play the four bright stars from left to right.</p>
+        </div>
+        <div id="chart" role="group" aria-label="Four stars above Walden Pond">
+          <canvas width="512" height="281" aria-hidden="true"></canvas>
+        </div>
+        <div>
+          <p id="echo" aria-live="polite">Listen for my little brother.</p>
+          <button id="letterBack">← Back to my letter</button>
         </div>
       </div>
     </dialog>

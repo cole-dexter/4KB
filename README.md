@@ -15,8 +15,9 @@ Click or tap a disk, or drag it into the drive. The links below select a disk fo
 | 03 | [Between](https://cole-dexter.github.io/4KB/?disk=between) | 1:17 | A self-portrait in three Commodore 64 SID voices |
 | 04 | [Ascension II · Rings](https://cole-dexter.github.io/4KB/?disk=rings) | 1:24 | Four familiar notes and a secret at Walden Pond |
 | 05 | [AXIOM](https://cole-dexter.github.io/4KB/?disk=axiom) | 1:36 | A flight through a crystal that unfolds into a city |
+| 06 | [Ascension III · Your Turn](https://cole-dexter.github.io/4KB/?disk=turn) | 1:40 | A century later, the girl on the swing tells her side of the story |
 
-I’d start with **Ascension** and then play **Rings** while the opening melody is still in your ear. If you want to see how far the size limit can stretch, try [AXIOM’s standalone edition](https://cole-dexter.github.io/4KB/disks/axiom.html). The entire web page fits in 4,000 bytes, player included.
+To watch the **Ascension** trilogy in order, play disks **01 → 04 → 06**. Listen for the same four notes in all three. If you want to see how far the size limit can stretch, try [AXIOM’s standalone edition](https://cole-dexter.github.io/4KB/disks/axiom.html). The entire web page fits in 4,000 bytes, player included.
 
 ## Using the desk
 
@@ -52,13 +53,36 @@ The books by the coffee contain excerpts from Thoreau and Emerson. The shelf hol
 python3 -m http.server 3000 --directory docs
 ```
 
-Open <http://localhost:3000/>. The repository includes all five programs and both emulators. You can play immediately without compiling anything or supplying ROMs.
+Open <http://localhost:3000/>. The repository includes all six programs and both emulators. You can play immediately without compiling anything or supplying ROMs.
 
 For a single file you can take offline, run `node tools/offline.mjs` with Node.js 22 or later. Open `build/4kb-demos.html` in your browser to use the whole desk without a server.
 
 ## Notes on the films
 
 Each entry links to the source and the program that runs on the desk. The newest disk comes first.
+
+### Disk 06 · Ascension III · Your Turn
+
+> I’m eight. Our oak is 100.
+
+A hundred years after you planted an acorn at Walden Pond, a girl in red sneakers tries to kick the setting sun. Her little brother hums along as she swings. He wants to know who gave her the very first push.
+
+[Play Your Turn](https://cole-dexter.github.io/4KB/?disk=turn) · [68000 source](src/turn.s) · [4,000-byte disk](docs/disks/turn.bin) · [Coral floppy](docs/assets/turn.svg)
+
+The film lasts a second for every summer the oak has seen. At sunset, the swing makes a round trip every four seconds. She sings two notes going out and two coming back.
+
+<details>
+<summary>Where to find the four notes and play them back to her</summary>
+
+At **0:42**, look inside the eye from the first *Ascension*. That’s the moment her reflection appears. When she puts her ear to the tree, the camera travels through exactly 100 growth rings in eight seconds.
+
+The four bells from *Ascension* and *Rings* are **D4, A3, E4, A4**. Her little brother answers an octave lower at **0:24**. Watch the swallows above her shoes and the stars that light up one by one at **1:04**. The program reads the same four pitch bytes to set their heights. Each semitone moves a swallow two pixels and a star eight.
+
+On the desk, tap the plant above the bookshelf, then the envelope under Saturn. On a phone, use the right arrow to look around. Tap the **0:42** postmark to turn her letter over. Play the four bright stars from left to right and wait for her brother. The [letter](docs/letter.mjs) prints a frame from this disk and reads both parts from its score. You can do this with any disk in the drive.
+
+The 68000 program draws 3,200 frames. Its code and shapes take 2,968 bytes, the score 384, the palettes 96, the cuts 26 and the words 526. The last byte ends her last line.
+
+</details>
 
 ### Disk 05 · AXIOM
 
@@ -151,7 +175,7 @@ Each program is **4,000 bytes**. The upper limit is 4,096 bytes per demo. The br
 
 - **AXIOM** targets the browser’s WebAssembly runtime. Both desks host it. The screen and stereo samples come directly from the disk. The SIMD instructions require a modern browser. The program cannot boot a physical Macintosh or C64. The standalone HTML edition also uses DecompressionStream.
 - **Between** includes its load address, BASIC launcher, machine code, geometry, custom font, captions, music driver and score. The [PAL core](emulator/README.md) runs the actual 6510 instructions. Video and audio come from VIC-II and SID emulation. A first seek into an unseen part of the film runs the intervening frames at high speed. The player saves checkpoints to make subsequent seeks faster.
-- **Ascension**, **Abyss** and **Rings** are big-endian 68000 binaries. The [monitor](MONITOR.md) provides drawing primitives, a font and oscillators for the 512 × 342 display. These programs target the project’s monitor and cannot boot a physical Macintosh.
+- **Ascension**, **Abyss**, **Rings** and **Your Turn** are big-endian 68000 binaries. The [monitor](MONITOR.md) provides drawing primitives, a font and oscillators for the 512 × 342 display. These programs target the project’s monitor and cannot boot a physical Macintosh.
 
 The C64 emulator includes components from chips under the [zlib/libpng license](emulator/chips/LICENSE).
 
@@ -181,10 +205,11 @@ Run these from the repository root. For browser tests, install Playwright and th
 - Run `node tests/between.cjs` and `ENGINE=webkit node tests/between.cjs` for C64 audio, video, disk swaps, seeking, replay and offline touch checks using Playwright.
 - Run `node tests/axiom.cjs` with Playwright to compare the paused picture and stereo samples with the raw disk, export a 4K wallpaper and check both offline editions. Set `ENGINE=webkit` or `ENGINE=firefox` to check those browsers. The audio clock check needs a working output. A PulseAudio null sink works for headless Firefox.
 - Run `node tests/rings.cjs` and `ENGINE=webkit node tests/rings.cjs` to check both desks, the hidden letter, its picture and four notes, links between the films, replay and offline touch playback.
-- Install `machine68k==0.5.3` in a Python virtual environment and run `python3 tests/reference.py rings`. Substitute `ascension` or `abyss` to check the other 68000 disks. This runs the program on Musashi, comparing a digest of every frame’s monitor calls against the JavaScript CPU.
+- Run `node tests/turn.cjs` and `ENGINE=webkit node tests/turn.cjs` to check Disk 06 on both desks, the postmark, the playable stars and both parts of the duet. Set `ENGINE=firefox` to run the same checks in Firefox.
+- Install `machine68k==0.5.3` in a Python virtual environment and run `python3 tests/reference.py rings`. Substitute `turn`, `ascension` or `abyss` to check the other 68000 disks. This runs the program on Musashi, comparing a digest of every frame’s monitor calls against the JavaScript CPU.
 - Run `node tests/browser.cjs` with Chromium. Set `CHROMIUM` to a system Chromium path if needed. Set `BASE_URL` to check a published copy instead of localhost.
 - Run `node tests/computer.cjs` and `ENGINE=webkit node tests/computer.cjs` to check the OS defaults and saved selection.
-- Run `node tests/responsive.cjs` and `ENGINE=webkit node tests/responsive.cjs` with the corresponding Playwright browsers installed. These check touch interactions, window resizing, portrait, landscape, simulated cutout insets, control reachability and playback at 30 viewport sizes. Set `WEBKIT` or `CHROMIUM` for custom executables.
+- Run `node tests/responsive.cjs` and `ENGINE=webkit node tests/responsive.cjs` with the corresponding Playwright browsers installed. These check touch interactions, window resizing, portrait, landscape, simulated cutout insets, control reachability and playback at 34 viewport sizes. Set `WEBKIT` or `CHROMIUM` for custom executables.
 
 </details>
 
@@ -192,5 +217,5 @@ Run these from the repository root. For browser tests, install Playwright and th
 
 1. Create `src/<id>.s` with a global `start` at the first byte. Follow the [monitor reference](MONITOR.md). Each frame must be independently renderable so seeking works.
 2. Add the disk to [the catalog](docs/catalog.mjs). Give it a stable ID, title, tick count, rate and description. Supply an optional `label` for long titles. The first entry is the default. Each disk gets a URL ending in `?disk=<id>`. The info window links to other disks automatically.
-3. The catalog generates a floppy button with a pixel label for each disk. For custom artwork, add an SVG in `docs/assets` and target the disk ID in `docs/style.css`. The offline packer embeds SVGs referenced there. The tray currently fits five disks. Check the spacing at phone and desktop widths when you expand the collection.
+3. The catalog generates a floppy button with a pixel label for each disk. For custom artwork, add an SVG in `docs/assets` and target the disk ID in `docs/style.css`. The offline packer embeds SVGs referenced there. The tray currently fits six disks. Check the spacing at phone and desktop widths when you expand the collection.
 4. Run `make -B test offline`, check the film on the desk, then commit the source, catalog and generated `docs/disks/<id>.bin`.
