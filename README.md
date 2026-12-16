@@ -196,9 +196,3 @@ Run these from the repository root. For browser tests, install Playwright and th
 2. Add the disk to [the catalog](docs/catalog.mjs). Give it a stable ID, title, tick count, rate and description. Supply an optional `label` for long titles. The first entry is the default. Each disk gets a URL ending in `?disk=<id>`. The info window links to other disks automatically.
 3. The catalog generates a floppy button with a pixel label for each disk. For custom artwork, add an SVG in `docs/assets` and target the disk ID in `docs/style.css`. The offline packer embeds SVGs referenced there. The tray currently fits five disks. Check the spacing at phone and desktop widths when you expand the collection.
 4. Run `make -B test offline`, check the film on the desk, then commit the source, catalog and generated `docs/disks/<id>.bin`.
-
-## Publishing a copy on GitHub Pages
-
-GitHub Pages serves the root of the `gh-pages` branch. That branch contains the exact contents of `main:docs`. All asset links are relative.
-
-To publish a new disk, commit your changes on `main` and run `bash tools/publish.sh` with Git and an authenticated GitHub CLI. The script pushes `main` to the signed-in account’s public `4KB` repository and publishes the committed `docs/` tree to `gh-pages`. Both pushes use normal fast-forward checks. For a new repository, GitHub may require enabling **Settings → Pages → Deploy from a branch → gh-pages → / (root)**.
